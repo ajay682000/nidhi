@@ -1,10 +1,22 @@
 import { LogoMark } from "@/components/brand/Logo";
 import Link from "next/link";
 import HomeTools from "@/components/home/HomeTools";
+import ModernHome from "@/components/modern-home/ModernHome";
+import ThemeSwitch from "@/components/theme/ThemeSwitch";
 import { TOOLS } from "@/lib/tools";
 import styles from "@/components/home/home.module.css";
 
+// Both themes are rendered; the theme on <html> decides which one shows, so there is no flash.
 export default function Home() {
+  return (
+    <>
+      <div className="nd-modern-only flex flex-1 flex-col"><ModernHome /></div>
+      <div className="nd-minimal-only flex flex-1 flex-col"><MinimalHome /></div>
+    </>
+  );
+}
+
+function MinimalHome() {
   return (
     <div className={styles.root}>
       <header className={styles.bar}>
@@ -13,7 +25,10 @@ export default function Home() {
             <LogoMark size={34} filled />
             <span className={styles.word}>Nidhi<small>Money calculators for India</small></span>
           </Link>
-          <span className={styles.barNote}>{TOOLS.length} calculators · FY 2026-27</span>
+          <span className={styles.barEnd}>
+            <span className={styles.barNote}>{TOOLS.length} calculators · FY 2026-27</span>
+            <ThemeSwitch />
+          </span>
         </div>
       </header>
 

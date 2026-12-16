@@ -42,7 +42,8 @@
 .word { display: grid; font-family: var(--font-caslon), Georgia, serif; font-size: 26px; line-height: 1; color: var(--ink); letter-spacing: -0.01em; }
 .word small { font-family: var(--font-inter), system-ui, sans-serif; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-top: 4px; }
 .barNote { font-size: 13px; color: var(--mute); }
-@media (max-width: 420px) { .barNote { display: none; } }
+.barEnd { display: inline-flex; align-items: center; gap: 16px; }
+@media (max-width: 640px) { .barNote { display: none; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; padding: 56px 0 40px; }
