@@ -1,0 +1,120 @@
+/* HRA theme: terracotta roof, sage green and warm clay, like a home */
+.root {
+  --bg: #f6eee6;
+  --card: #fffaf5;
+  --ink: #2b1d16;
+  --mute: #74625a;
+  --clay: #b4532a;
+  --clay-ink: #fff6ef;
+  --sage: #5f7f67;
+  --sage-soft: #dfe8df;
+  --tint: #f0e2d6;
+  --rule: #e6d4c5;
+  --field: #fffdfa;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-nunito), system-ui, sans-serif;
+  overflow-x: clip;
+  flex: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --bg: #17110e;
+    --card: #211916;
+    --ink: #f2e8e0;
+    --mute: #b3a197;
+    --clay: #e0804f;
+    --clay-ink: #1f0f07;
+    --sage: #8fb399;
+    --sage-soft: #23312a;
+    --tint: #2b201b;
+    --rule: #3a2d27;
+    --field: #1b1411;
+    color-scheme: dark;
+  }
+}
+.root * { box-sizing: border-box; min-width: 0; }
+.root h1, .root h2, .big { font-family: var(--font-youngserif), Georgia, serif; font-weight: 400; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.hint { font-weight: 400; color: var(--mute); font-size: 13px; }
+.under { margin: 6px 0 0; font-size: 13px; color: var(--mute); }
+
+/* header with a tiled-roof edge */
+.header { background: var(--clay); color: var(--clay-ink); padding: 18px 0 44px; position: relative; }
+.header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 16px;
+  background: radial-gradient(circle at 12px 0, transparent 11px, var(--bg) 12px) 0 0 / 24px 16px repeat-x;
+}
+.back { color: inherit; opacity: 0.8; font-size: 14px; text-decoration: none; }
+.back:hover { opacity: 1; text-decoration: underline; }
+.header h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.05; margin: 20px 0 10px; }
+.header p { margin: 0; max-width: 62ch; opacity: 0.9; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 28px; }
+@media (min-width: 900px) { .main { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; } }
+
+.form { display: grid; gap: 18px; align-content: start; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; align-items: end; }
+.lab { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.money { position: relative; }
+.money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--mute); font-size: 18px; }
+.money input, .plain {
+  width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+  border: 1.5px solid var(--rule); border-radius: 999px; background: var(--field); color: var(--ink);
+}
+.money input { padding-left: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+select.plain { appearance: auto; }
+.root input:focus-visible, .root button:focus-visible, .root select:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+
+.seg { display: flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--tint); }
+.seg button { flex: 1; font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); cursor: pointer; padding: 0 12px; }
+.seg button[aria-pressed="true"] { background: var(--clay); color: var(--clay-ink); }
+
+/* results */
+.results { display: grid; gap: 16px; align-content: start; }
+@media (min-width: 900px) { .results { position: sticky; top: 16px; align-self: start; } }
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--card); border: 1.5px solid var(--rule); border-radius: 24px; padding: 22px 24px; }
+.k { margin: 0; font-size: 14px; color: var(--mute); font-weight: 600; }
+.big { font-size: clamp(38px, 7vw, 60px); line-height: 1.05; margin: 4px 0 6px; color: var(--sage); font-variant-numeric: tabular-nums; }
+.sub { margin: 0; color: var(--mute); }
+.sub b { color: var(--clay); }
+.house { flex: none; width: 110px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sage); }
+.house svg { width: 100%; display: block; }
+.roof { fill: none; stroke: var(--clay); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.walls { fill: var(--tint); stroke: var(--rule); stroke-width: 2; }
+.fill { fill: var(--sage); opacity: 0.85; }
+.door { fill: var(--card); }
+@media (max-width: 480px) { .house { width: 80px; } }
+
+.rules { background: var(--card); border: 1.5px solid var(--rule); border-radius: 24px; padding: 20px 22px; }
+.rules h2 { font-size: 22px; margin: 0; }
+.rules > .hint { margin: 2px 0 14px; display: block; }
+.rule { padding: 12px 14px; border-radius: 16px; margin-bottom: 8px; border: 1.5px solid transparent; }
+.rule.on { background: var(--sage-soft); border-color: var(--sage); }
+.ruleTop { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.ruleTop b { font-variant-numeric: tabular-nums; }
+.track { height: 10px; border-radius: 5px; background: var(--tint); margin-top: 8px; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 5px; background: var(--clay); opacity: 0.55; }
+.rule.on .track i { background: var(--sage); opacity: 1; }
+.rule em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--sage); }
+.salaryNote { margin: 6px 0 0; font-size: 13px; color: var(--mute); }
+
+.tip { background: var(--tint); border-radius: 18px; padding: 14px 18px; font-size: 15px; }
+.tip b { color: var(--clay); }
+
+.save { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; background: var(--card); border: 1.5px solid var(--rule); border-radius: 24px; padding: 18px 22px; }
+.save .seg { min-width: 220px; }
+.saved { text-align: right; }
+.saved span { display: block; font-size: 13px; color: var(--mute); font-weight: 600; }
+.saved b { display: block; font-family: var(--font-youngserif), serif; font-weight: 400; font-size: 30px; color: var(--clay); line-height: 1.1; }
+.saved small { font-size: 12px; color: var(--mute); }
+
+.notes { padding-top: 12px; padding-bottom: 48px; }
+.notes h2 { font-size: clamp(24px, 3.2vw, 32px); margin: 0 0 12px; }
+.notes ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 78ch; list-style: disc; }
+.notes li::marker { color: var(--clay); }
+.notes small { display: block; color: var(--mute); margin-top: 16px; max-width: 75ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root *, .root *::before, .root *::after { animation: none !important; transition: none !important; }
+}

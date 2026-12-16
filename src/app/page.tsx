@@ -1,0 +1,58 @@
+import { LogoMark } from "@/components/brand/Logo";
+import Link from "next/link";
+import HomeTools from "@/components/home/HomeTools";
+import { TOOLS } from "@/lib/tools";
+import styles from "@/components/home/home.module.css";
+
+export default function Home() {
+  return (
+    <div className={styles.root}>
+      <header className={styles.bar}>
+        <div className={styles.wrap}>
+          <Link href="/" className={styles.brand} aria-label="Nidhi home">
+            <LogoMark size={34} filled />
+            <span className={styles.word}>Nidhi<small>Money calculators for India</small></span>
+          </Link>
+          <span className={styles.barNote}>{TOOLS.length} calculators · FY 2026-27</span>
+        </div>
+      </header>
+
+      <main className={styles.wrap}>
+        <section className={styles.hero}>
+          <div>
+            <p className={styles.kicker}>Money maths for India</p>
+            <h1>Know your numbers <em>before</em> you sign.</h1>
+            <p className={styles.lede}>
+              Clear, honest calculators for deposits, loans, investments, tax and your salary.
+              Every result shows its working, and follows the latest Indian rules.
+            </p>
+            <ul className={styles.points}>
+              <li><b>{TOOLS.length}</b> calculators</li>
+              <li><b>Shows</b> the working</li>
+              <li><b>Private:</b> inputs stay on your device</li>
+            </ul>
+          </div>
+
+          <div className={styles.receipt} aria-hidden>
+            <div className={styles.rHead}><LogoMark size={22} /> nidhi</div>
+            <div className={styles.rLine}><span>Monthly SIP</span><span>₹10,000</span></div>
+            <div className={styles.rLine}><span>Years</span><span>10</span></div>
+            <div className={styles.rLine}><span>Return</span><span>12%</span></div>
+            <div className={styles.rRule} />
+            <div className={`${styles.rLine} ${styles.rTotal}`}><span>Value</span><span>₹23,23,391</span></div>
+            <div className={styles.rFoot}>you put in ₹12,00,000</div>
+          </div>
+        </section>
+
+        <HomeTools />
+      </main>
+
+      <footer className={styles.foot}>
+        <div className={styles.wrap}>
+          <span className={styles.brandSm}><LogoMark size={20} /> Nidhi</span>
+          <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
