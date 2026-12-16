@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Alfa_Slab_One, Courier_Prime, Karla } from "next/font/google";
 import MisCalculator from "@/components/mis/MisCalculator";
+import Mis3D from "@/components/mis3d/Mis3D";
 
 const alfa = Alfa_Slab_One({ variable: "--font-alfa", subsets: ["latin"], weight: "400" });
 const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"] });
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 export default function MisCalculatorPage() {
   return (
     <main className={`${alfa.variable} ${courier.variable} ${karla.variable} flex flex-1 flex-col`}>
+      {/* The 3D theme gets its own UI; Minimal and Modern share the calculator below. */}
+      <div className="nd-3d-only flex flex-1 flex-col"><Mis3D /></div>
       <MisCalculator />
     </main>
   );

@@ -1,0 +1,104 @@
+/* NPS, 3D theme: a sun that climbs over a gridded horizon as the years pass, and the corpus
+   as a gold bar you cut into a lump sum and an annuity. Copper and dusk. Base comes from shell3d. */
+
+.root {
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --glow: 194, 65, 12;
+  --gold: #f2b84b;
+  --gold2: #b7791f;
+  --cop: #c2410c;
+  --cop2: #7c2d12;
+  --fx: linear-gradient(100deg, #9a3412 0%, #ea580c 35%, #d97706 70%, #9a3412 100%);
+  font-family: var(--font-work), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #fb923c;
+    --accent-ink: #fdba74;
+    --fx: linear-gradient(100deg, #fdba74 0%, #ffedd5 35%, #fcd34d 70%, #fdba74 100%);
+    --on-ink: #3b1206;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-playfair), serif; letter-spacing: -0.02em !important; }
+.root h1 span:last-child { font-style: italic; }
+
+/* ---------- hero: sunrise ---------- */
+.pin { --y: 0; --v: 0.1; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 700px; perspective-origin: 70% 40%; pointer-events: none; overflow: hidden; }
+.scene::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 58%; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(var(--glow), 0.7) 40%, rgba(var(--glow), 0.7) 90%, transparent); box-shadow: 0 0 40px rgba(var(--glow), 0.6);
+}
+.sky { position: absolute; left: 0; right: 0; top: 0; height: 58%; overflow: hidden; }
+.sun {
+  --S: min(46vh, 30vw);
+  position: absolute; left: 70%; top: 100%; width: var(--S); height: var(--S); margin-left: calc(var(--S) / -2);
+  border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #fff7d6, #fcd34d 30%, #f97316 65%, #c2410c);
+  box-shadow: 0 0 calc(40px + var(--v) * 120px) rgba(249, 115, 22, 0.55), 0 0 0 calc(var(--v) * 14px) rgba(252, 211, 77, 0.12);
+  transform: translateY(calc(-0.25 * var(--S) - var(--y) * 1.1 * var(--S))) scale(calc(0.3 + var(--v) * 0.7));
+}
+.sun b { font-family: var(--font-playfair), serif; font-size: calc(var(--S) * 0.16); color: #4a1606; opacity: var(--done); }
+.floor {
+  position: absolute; left: -30%; right: -30%; top: 58%; height: 120vh; transform-origin: top; transform: rotateX(78deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(var(--glow), 0.35) 0 2px, transparent 2px 90px),
+    repeating-linear-gradient(0deg, rgba(var(--glow), 0.35) 0 2px, transparent 2px 90px),
+    linear-gradient(180deg, rgba(var(--glow), 0.25), transparent 70%);
+  background-position: 0 calc(var(--y) * 900px), 0 calc(var(--y) * 900px), 0 0;
+}
+.post {
+  position: absolute; left: 66%; top: calc((var(--d) - var(--y)) * 100vh); width: 8px; height: 90px; margin-left: -4px;
+  transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(180deg, var(--gold), var(--cop2)); border-radius: 4px;
+  opacity: clamp(0, calc(1 - (var(--y) - var(--d)) * 8), 1);
+}
+.post b { position: absolute; left: 14px; top: 0; font-size: 20px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* ---------- desk ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.retRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.retRow > span { width: 120px; }
+
+.barWrap { margin-top: 26px; perspective: 900px; }
+.bar {
+  --c: 0.6; --free: 0.6; --max: 0.8; --D: 46px;
+  position: relative; height: 70px; margin-top: 56px; cursor: ew-resize; touch-action: pan-y; user-select: none;
+  transform-style: preserve-3d; transform: rotateX(-26deg);
+}
+.lump, .ann { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d; transition: transform 0.35s var(--nd-spring); }
+.lump { left: 0; width: calc(var(--c) * 100%); background: linear-gradient(180deg, #fde68a, var(--gold) 45%, var(--gold2)); transform: translateX(-6px); border-radius: 6px 0 0 6px; }
+.ann { right: 0; width: calc((1 - var(--c)) * 100%); background: linear-gradient(180deg, #fb923c, var(--cop) 45%, var(--cop2)); transform: translateX(6px); border-radius: 0 6px 6px 0; }
+.lump::before, .ann::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--D); transform-origin: bottom; transform: rotateX(90deg); }
+.lump::before { background: linear-gradient(135deg, #fef3c7, var(--gold)); border-radius: 6px 0 0 0; }
+.ann::before { background: linear-gradient(135deg, #fed7aa, #f97316); border-radius: 0 6px 0 0; }
+.ann::after { content: ""; position: absolute; left: 100%; top: 0; width: var(--D); height: 100%; transform-origin: left; transform: rotateY(90deg); background: var(--cop2); }
+.lump i, .ann i { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 30px, rgba(255, 255, 255, 0.18) 30px 31px); }
+.lock { position: absolute; top: -6px; bottom: -6px; left: calc(var(--max) * 100%); right: -6px; border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.22) 0 6px, transparent 6px 12px); pointer-events: none; transform: translateZ(2px); }
+.free { position: absolute; left: calc(var(--free) * 100%); top: -24px; bottom: -8px; border-left: 2px dashed var(--good); transform: translateZ(4px); pointer-events: none; }
+.free b { position: absolute; left: 6px; bottom: calc(100% - 4px); white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--good); }
+.knife {
+  position: absolute; left: calc(var(--c) * 100%); top: -40px; bottom: -14px; width: 4px; margin-left: -2px; border-radius: 2px;
+  background: var(--ink); transform: translateZ(26px); transition: left 0.1s ease-out; pointer-events: none;
+}
+.knife b { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; padding: 4px 10px; border-radius: 99px; font-size: 14px; font-weight: 750; color: var(--btn-ink); background: var(--btn); }
+.barHint { margin: 26px 0 0; font-size: 13px; color: var(--mute); }
+.small { margin: 4px 0 0; font-size: 12.5px; color: var(--mute); }
+.small em { color: var(--bad); font-style: normal; }
+.annRow { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.annRow > span { width: 120px; }
+
+@media (max-width: 899px) {
+  .sun { left: 50%; --S: min(30vh, 62vw); }
+  .sky { height: 52%; }
+  .scene { perspective-origin: 50% 40%; }
+  .scene::before, .floor { top: 52%; }
+  .post { left: 50%; }
+}
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .free b { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lump, .ann, .knife { transition: none; }
+}

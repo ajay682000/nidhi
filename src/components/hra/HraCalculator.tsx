@@ -2,44 +2,15 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./hra.module.css";
 import { inr } from "@/lib/ppf";
-import { HRA_DEFAULTS, METRO_CITIES, OTHER_CITY, calcHra, type HraInputs, type Period } from "@/lib/hra";
-
-const KEY = "hra-calc-v1";
-const SLABS = [5, 20, 30];
+import { METRO_CITIES, OTHER_CITY, type HraInputs } from "@/lib/hra";
+import { SLABS, useHra } from "./useHra";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function HraCalculator() {
-  const [s, setS] = useState<HraInputs>(HRA_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...HRA_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<HraInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcHra(s), [s]);
-  const per = s.period === "m" ? "a month" : "a year";
+  const { s, set, reset, dirty, res, per, spanText, switchPeriod, tip } = useHra();
   const top = Math.max(1, ...res.rules.map((r) => r.value));
-  const spanText = s.period === "m" ? (s.months === 12 ? "for the year" : `for ${s.months} months`) : "for the year";
-
-  const switchPeriod = (period: Period) => {
-    if (period === s.period) return;
-    const f = period === "y" ? s.months : 1 / 12;
-    const r = (v: number) => Math.round(v * f);
-    set({ period, basic: r(s.basic), da: r(s.da), hra: r(s.hra), rent: r(s.rent), months: period === "m" ? 12 : s.months });
-  };
-
   const field = (key: "basic" | "da" | "hra" | "rent", label: string, hint: string) => (
     <div>
       <label className={styles.lab} htmlFor={`hra-${key}`}>{label} <span className={styles.hint}>{hint}</span></label>
@@ -50,17 +21,6 @@ export default function HraCalculator() {
       </div>
     </div>
   );
-
-  // what to tell the user about their rent
-  const tip = (() => {
-    if (res.hraY === 0) return "You haven't entered any HRA. Without HRA in your salary, look at section 80GG instead, which allows up to ₹60,000 a year for rent.";
-    if (res.limiting === "rent") {
-      const gap = res.bestRent - res.rentY;
-      return `Your rent is what limits the exemption. Paying up to ${inr(gap / (s.period === "m" ? s.months : 1))} more ${per} in rent would raise it, until the exemption reaches ${inr(res.maxExempt)}.`;
-    }
-    if (res.limiting === "hra") return "You're getting the full HRA exempted. Paying more rent won't increase the exemption.";
-    return `The ${res.metro ? "50%" : "40%"} of salary limit applies. More rent won't increase the exemption; a higher basic salary would.`;
-  })();
 
   return (
     <div className={styles.root}>
@@ -104,6 +64,7 @@ export default function HraCalculator() {
             </select>
             <p className={styles.under}>Only the city limits count, not suburbs or satellite towns like Gurugram, Noida or Thane.</p>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

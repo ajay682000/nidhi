@@ -2,41 +2,19 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./sip.module.css";
 import { inr, short } from "@/lib/ppf";
-import { SIP_DEFAULTS, calcSip, type SipInputs } from "@/lib/sip";
+import type { SipInputs } from "@/lib/sip";
+import { AMOUNTS, RETURNS, useSip } from "./useSip";
+import ResetButton from "@/components/theme/ResetButton";
 
-const KEY = "sip-calc-v1";
-const AMOUNTS = [1000, 5000, 10000, 25000, 50000];
-const RETURNS = [
-  { label: "Debt ~7%", v: 7 },
-  { label: "Hybrid ~10%", v: 10 },
-  { label: "Equity ~12%", v: 12 },
-];
 const W = 600, H = 240;
 
 export default function SipCalculator() {
-  const [s, setS] = useState<SipInputs>(SIP_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: put, reset, dirty, res, level } = useSip();
   const [picked, setPicked] = useState<number | null>(null);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...SIP_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<SipInputs>) => { setS((p) => ({ ...p, ...patch })); setPicked(null); };
-  const res = useMemo(() => calcSip(s), [s]);
-  const level = useMemo(() => (s.stepUp > 0 ? calcSip({ ...s, stepUp: 0 }) : null), [s]);
+  const set = (patch: Partial<SipInputs>) => { put(patch); setPicked(null); };
 
   // area chart geometry
   const chart = useMemo(() => {
@@ -132,6 +110,7 @@ export default function SipCalculator() {
               </div>
             </div>
           </details>
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

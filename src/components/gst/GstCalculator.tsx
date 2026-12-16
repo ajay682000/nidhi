@@ -2,41 +2,18 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import styles from "./gst.module.css";
-import { GST_DEFAULTS, GST_SLABS, calcGst, inr2, type GstInputs, type GstMode, type Supply } from "@/lib/gst";
+import { GST_SLABS, calcGst, inr2, type GstInputs, type GstMode, type Supply } from "@/lib/gst";
+import { fmtRate, useGst } from "./useGst";
+import ResetButton from "@/components/theme/ResetButton";
 
-const KEY = "gst-calc-v1";
-const fmtRate = (r: number) => (Number.isInteger(r) ? String(r) : String(+r.toFixed(3))) + "%";
 
 export default function GstCalculator() {
-  const [s, setS] = useState<GstInputs>(GST_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: put, reset, dirty, res, half, slab, switchMode: swap } = useGst();
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...GST_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<GstInputs>) => { setS((p) => ({ ...p, ...patch })); setCopied(false); };
-  const res = useMemo(() => calcGst(s), [s]);
-  const half = fmtRate(s.rate / 2);
-  const slab = GST_SLABS.find((x) => x.rate === s.rate);
-
-  const switchMode = (mode: GstMode) => {
-    if (mode === s.mode) return;
-    // carry the scenario across: the old result becomes the new input
-    set({ mode, amt: Math.round((mode === "remove" ? res.total : res.base) * 100) / 100 });
-  };
+  const set = (patch: Partial<GstInputs>) => { put(patch); setCopied(false); };
+  const switchMode = (mode: GstMode) => { swap(mode); setCopied(false); };
 
   const copy = async () => {
     const lines = [
@@ -106,6 +83,7 @@ export default function GstCalculator() {
             </div>
             <p className={styles.slabNote}>{s.supply === "intra" ? "Split equally into CGST (centre) and SGST (state)." : "Charged as one IGST, collected by the centre."}</p>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.display} aria-live="polite">

@@ -2,38 +2,17 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./ssy.module.css";
 import { inr, short } from "@/lib/ppf";
-import {
-  DEPOSIT_YEARS, SSY_DEFAULTS, SSY_MAX, SSY_MIN, SSY_RATE, TERM_YEARS, calcSsy,
-  type SsyFreq, type SsyInputs,
-} from "@/lib/ssy";
-
-const KEY = "ssy-calc-v1";
-const PRESETS: Record<SsyFreq, number[]> = { yearly: [12000, 50000, 100000, 150000], monthly: [1000, 2500, 5000, 12500] };
+import { DEPOSIT_YEARS, SSY_MAX, SSY_MIN, SSY_RATE, TERM_YEARS, type SsyFreq, type SsyInputs } from "@/lib/ssy";
+import { PRESETS, useSsy } from "./useSsy";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function SsyCalculator() {
-  const [s, setS] = useState<SsyInputs>(SSY_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: setRaw, reset, dirty, res, fy, steps } = useSsy();
   const [picked, setPicked] = useState<number | null>(null);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...SSY_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<SsyInputs>) => { setS((p) => ({ ...p, ...patch })); setPicked(null); };
-  const res = useMemo(() => calcSsy(s), [s]);
-  const fy = (y: number) => res.rows[y - 1]?.fy ?? "";
+  const set = (patch: Partial<SsyInputs>) => { setRaw(patch); setPicked(null); };
 
   const bars = useMemo(() => {
     const top = res.maturity || 1;
@@ -46,13 +25,6 @@ export default function SsyCalculator() {
     return out;
   }, [res]);
   const pr = picked != null ? res.rows[picked] : null;
-
-  const steps = [
-    { tag: "Open", age: s.age, when: `FY ${fy(1)}`, text: "Account opened. First deposit." },
-    { tag: "Last deposit", age: s.age + DEPOSIT_YEARS - 1, when: `FY ${fy(DEPOSIT_YEARS)}`, text: `Balance ${short(res.rows[DEPOSIT_YEARS - 1].balance)}. Interest keeps adding after this.` },
-    ...(res.withdraw18 ? [{ tag: "Education", age: 18, when: `FY ${res.withdraw18.fy}`, text: `Can take out up to ${short(res.withdraw18.amount)} (50%) for higher studies.` }] : []),
-    { tag: "Maturity", age: s.age + TERM_YEARS, when: `FY ${fy(TERM_YEARS)}`, text: `Receives ${short(res.maturity)}, all tax-free.` },
-  ];
 
   return (
     <div className={styles.root}>
@@ -119,6 +91,7 @@ export default function SsyCalculator() {
             </div>
           </div>
           {s.rate !== SSY_RATE && <button type="button" className={styles.reset} onClick={() => set({ rate: SSY_RATE })}>Use the current rate ({SSY_RATE}%)</button>}
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.card} aria-live="polite">

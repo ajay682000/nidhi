@@ -1,0 +1,146 @@
+/* Gratuity, 3D theme: a tower of engraved service-year slabs and a struck medal, a month of
+   26 working-day tiles with 15 lit, and a service ruler with a draggable leaving flag.
+   Forest green and brass. Base comes from shell3d. */
+
+.root {
+  --accent: #17694c;
+  --accent-ink: #145c43;
+  --glow: 23, 105, 76;
+  --brass: #c9a347;
+  --brass2: #9c7a2a;
+  --fx: linear-gradient(100deg, #145c43 0%, #2f9b72 35%, #b8902f 70%, #145c43 100%);
+  font-family: var(--font-jakarta), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #5fd3a5;
+    --accent-ink: #7fe0b9;
+    --fx: linear-gradient(100deg, #7fe0b9 0%, #c9f5e3 35%, #e8c870 70%, #7fe0b9 100%);
+    --on-ink: #062a1d;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-instrument), serif; font-weight: 400 !important; letter-spacing: -0.02em !important; }
+.root h1 { font-size: clamp(52px, 7vw, 108px) !important; }
+.root h1 span:last-child { font-style: italic; }
+
+/* ---------- hero tower ---------- */
+.pin { --y: 0; --done: 0; --n: 8; }
+.towerWrap { position: absolute; left: 70%; top: 80%; width: 0; height: 0; perspective: 1300px; pointer-events: none; }
+.tower {
+  --W: min(240px, 18vw); --D: calc(var(--W) * 0.7);
+  --H: min(40px, calc(56vh / var(--n)));
+  position: absolute; left: calc(var(--W) / -2); bottom: 0; display: flex; flex-direction: column-reverse;
+  transform-style: preserve-3d; transform: rotateX(-18deg) rotateY(-32deg);
+}
+.slab {
+  --t: clamp(0, calc(var(--y) - var(--k)), 1);
+  position: relative; flex: none; width: var(--W); height: var(--H); transform-style: preserve-3d;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, #2f9b72, #17694c); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(calc((1 - var(--t)) * -60vh)); opacity: clamp(0, calc(var(--t) * 3), 1);
+}
+.slab:nth-child(5n) { background: linear-gradient(180deg, #e6c777, var(--brass2)); }
+.slab::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--D); transform-origin: bottom; transform: rotateX(90deg); background: linear-gradient(135deg, #5cc79c, #2f9b72); }
+.slab:nth-child(5n)::before { background: linear-gradient(135deg, #f5dc95, var(--brass)); }
+.slab::after { content: ""; position: absolute; left: 100%; top: 0; width: var(--D); height: 100%; transform-origin: left; transform: rotateY(90deg); background: #0f4a35; }
+.slab:nth-child(5n)::after { background: #7a5e1c; }
+.slab b { font-family: var(--font-instrument), serif; font-size: min(22px, calc(var(--H) * 0.7)); font-weight: 400; color: rgba(255, 255, 255, 0.85); }
+.medal {
+  position: absolute; left: min(150px, 12vw); bottom: calc(var(--n) * min(40px, calc(56vh / var(--n))) + 30px); width: 170px; height: 170px; margin-left: -85px;
+  display: grid; place-content: center; gap: 2px; text-align: center; border-radius: 50%; color: #2a1f05;
+  background: radial-gradient(circle at 35% 30%, #fff1b8, var(--brass) 55%, var(--brass2));
+  box-shadow: 0 0 0 8px rgba(201, 163, 71, 0.35), 0 0 0 9px rgba(201, 163, 71, 0.8), 0 24px 40px -14px rgba(0, 0, 0, 0.6), inset 0 -6px 12px rgba(0, 0, 0, 0.25);
+  transform: perspective(900px) rotateY(calc((1 - var(--done)) * 180deg)) scale(calc(0.5 + var(--done) * 0.5)); opacity: var(--done);
+}
+.medal span { font-size: 11px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; }
+.medal b { font-family: var(--font-instrument), serif; font-size: 34px; font-weight: 400; line-height: 1; }
+
+/* ---------- desk ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.badge { display: inline-block; margin-bottom: 14px; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 750; color: var(--bad); background: rgba(200, 30, 30, 0.12); box-shadow: inset 0 0 0 1px rgba(200, 30, 30, 0.3); }
+.badge[data-ok] { color: var(--good); background: rgba(15, 122, 61, 0.12); box-shadow: inset 0 0 0 1px rgba(15, 122, 61, 0.3); }
+
+.month { margin: 22px 0 0; padding: 22px 18px 16px; border-radius: 22px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); perspective: 900px; }
+.tiles {
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px; transform-style: preserve-3d;
+  transform: rotateX(38deg); transform-origin: 50% 100%;
+}
+.tiles i {
+  aspect-ratio: 1; border-radius: 6px; background: var(--solid); box-shadow: inset 0 0 0 1px var(--rule), 0 3px 0 var(--rule);
+  transition: transform 0.5s var(--nd-spring), background 0.3s ease;
+}
+.tiles i[data-on] {
+  background: linear-gradient(180deg, #f3dc9a, var(--brass)); box-shadow: 0 5px 0 var(--brass2), 0 10px 16px -6px rgba(201, 163, 71, 0.8);
+  transform: translateZ(10px); animation: lift 0.6s var(--nd-spring) backwards; animation-delay: calc(var(--k) * 35ms);
+}
+@keyframes lift { from { transform: translateZ(0) rotateX(-180deg); } }
+.month figcaption { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--mute); }
+.month figcaption b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.tax { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.taxBar { height: 14px; border-radius: 99px; overflow: hidden; background: linear-gradient(90deg, #ef4444, #f97316); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2); }
+.taxBar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #5cc79c); transition: width 0.5s var(--nd-spring); }
+.taxKey { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.taxKey dt { font-size: 13px; color: var(--mute); }
+.taxKey dd { margin: 2px 0 0; font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.taxKey dd[data-neg] { color: var(--bad); }
+
+/* ---------- the ruler ---------- */
+.rulerStage { padding: 30px 0 8px; perspective: 1400px; perspective-origin: 50% 0%; }
+.rulerScene { position: relative; padding-top: 250px; cursor: ew-resize; touch-action: pan-y; user-select: none; transform-style: preserve-3d; transform: rotateX(-14deg); }
+.towers { position: absolute; left: 24px; right: 24px; bottom: 56px; height: 230px; transform-style: preserve-3d; pointer-events: none; }
+.mile {
+  --w: 44px;
+  position: absolute; bottom: 0; left: calc(var(--x) * 100%); width: var(--w); margin-left: calc(var(--w) / -2); height: calc(16px + var(--h) * 200px);
+  transform-style: preserve-3d; transform: translateZ(-30px);
+  background: linear-gradient(180deg, rgba(var(--glow), 0.55), rgba(var(--glow), 0.25)); box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.6);
+  transition: height 0.5s var(--nd-spring);
+}
+.mile::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--w); transform-origin: bottom; transform: rotateX(90deg); background: rgba(var(--glow), 0.5); }
+.mile[data-past] { background: linear-gradient(180deg, #f3dc9a, var(--brass2)); box-shadow: 0 0 30px rgba(201, 163, 71, 0.5); }
+.mile[data-past]::before { background: #f5dc95; }
+.mile b { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; white-space: nowrap; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.track {
+  --at: 0; --gate: 0;
+  position: relative; height: 56px; margin: 0 24px; border-radius: 10px; cursor: ew-resize; touch-action: pan-y; user-select: none; transform-style: preserve-3d;
+  background: linear-gradient(180deg, #f2e2b0, #d9bf78); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 20px 30px -16px rgba(0, 0, 0, 0.6);
+}
+.track::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 60px; transform-origin: bottom; transform: rotateX(90deg); border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #e6d29a, #f5e7bd); }
+.gate { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--gate) * 100%); border-radius: 10px 0 0 10px; background: repeating-linear-gradient(135deg, rgba(200, 30, 30, 0.22) 0 8px, transparent 8px 16px); }
+.track i {
+  position: absolute; left: calc(var(--x) * 100%); top: 0; width: 1px; height: 12px; background: rgba(60, 40, 0, 0.55);
+  font-style: normal; font-size: 12px; font-weight: 700; color: #4a3608; text-indent: 4px; line-height: 40px;
+}
+.track i[data-big] { height: 22px; width: 2px; }
+.flag {
+  position: absolute; left: calc(var(--at) * 100%); bottom: 0; width: 4px; height: 120px; margin-left: -2px; background: #2a1f05;
+  transform: translateZ(-20px); transition: left 0.15s ease-out;
+}
+.flag b {
+  position: absolute; left: 4px; top: 0; padding: 7px 12px; border-radius: 0 10px 10px 0; white-space: nowrap; font-size: 14px; font-weight: 750; color: var(--on-ink, #fff);
+  background: var(--accent); box-shadow: 0 10px 20px -8px rgba(var(--glow), 0.8);
+}
+.dragHint { margin: 18px 0 0; text-align: center; font-size: 13px; color: var(--mute); }
+.rulerStats { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 899px) {
+  .towerWrap { left: 50%; top: 60%; }
+  .tower { --W: min(170px, 44vw); --H: min(26px, calc(30vh / var(--n))); }
+  .medal { bottom: calc(var(--n) * min(26px, calc(30vh / var(--n))) + 24px); width: 130px; height: 130px; margin-left: -65px; left: 40px; }
+  .medal b { font-size: 26px; }
+  .rulerStats { grid-template-columns: 1fr 1fr; }
+  .towers { left: 12px; right: 12px; }
+  .track { margin: 0 12px; }
+  .mile { --w: 28px; }
+  .mile b { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .tiles { gap: 5px; }
+  .mile b { writing-mode: vertical-rl; rotate: 180deg; translate: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiles i[data-on] { animation: none; }
+  .mile, .flag, .taxBar i { transition: none; }
+}
