@@ -2,60 +2,19 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./rd.module.css";
-import { fmtDate, inr, iso, parseDate, short } from "@/lib/ppf";
-import { TDS_LIMIT } from "@/lib/fd";
-import { RD_DEFAULTS, RD_SENIOR_EXTRA, calcRd, type RdInputs } from "@/lib/rd";
-
-const KEY = "rd-calc-v1";
-const FALLBACK_TODAY = new Date(2026, 0, 1); // replaced by the real date after hydration
-const AMOUNTS = [1000, 2000, 5000, 10000, 25000];
-const TENURES = [12, 24, 36, 60, 120];
-const SLABS = [0, 5, 10, 15, 20, 30];
-
-const tenureText = (n: number) => {
-  const y = Math.floor(n / 12), m = n % 12;
-  return [y ? y + (y === 1 ? " year" : " years") : "", m ? m + (m === 1 ? " month" : " months") : ""].filter(Boolean).join(" ") || "0 months";
-};
+import { fmtDate, inr, iso, short } from "@/lib/ppf";
+import { RD_SENIOR_EXTRA, type RdInputs } from "@/lib/rd";
+import { AMOUNTS, SLABS, TENURES, tenureText, useRd } from "./useRd";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function RdCalculator() {
-  const [s, setS] = useState<RdInputs>(RD_DEFAULTS);
-  const [today, setToday] = useState<Date>(FALLBACK_TODAY);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: setRaw, reset, dirty, today, loaded, view, res, interest, depPct } = useRd();
   const [picked, setPicked] = useState<number | null>(null);
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...RD_DEFAULTS, ...v });
-    } catch {}
-    setToday(new Date(t.getFullYear(), t.getMonth(), t.getDate()));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<RdInputs>) => { setS((p) => ({ ...p, ...patch })); setPicked(null); };
+  const set = (patch: Partial<RdInputs>) => { setRaw(patch); setPicked(null); };
   const setMonths = (v: number) => { const n = Math.round(v); if (n >= 6 && n <= 120) set({ months: n }); };
-  const start = parseDate(s.start) || today;
 
-  const view = useMemo(() => {
-    const res = calcRd(s, start);
-    const interest = res.mat - res.inv;
-    const limit = s.senior ? TDS_LIMIT.senior : TDS_LIMIT.normal;
-    const tdsRows = res.rows.filter((o) => o.interest > limit).map((o) => o.label);
-    let warn = "";
-    if (s.amt < 100) warn = "Most banks need at least ₹100 a month.";
-    else if (s.months % 3) warn = "Many banks only allow RD tenures in multiples of 3 months.";
-    return { res, interest, afterTax: interest * (1 - s.tax / 100), tdsRows, limit, warn };
-  }, [s, start]);
-
-  const { res, interest } = view;
   const bars = useMemo(() => {
     const top = res.mat || 1;
     const out: { label: string; dep: number; int: number }[] = [];
@@ -67,7 +26,6 @@ export default function RdCalculator() {
     return out;
   }, [res]);
   const pickedRow = picked != null ? res.rows[picked] : null;
-  const depPct = res.mat ? (res.inv / res.mat) * 100 : 100;
 
   return (
     <div className={styles.root}>
@@ -149,6 +107,7 @@ export default function RdCalculator() {
               </select>
             </div>
           </div>
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

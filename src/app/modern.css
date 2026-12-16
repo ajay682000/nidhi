@@ -3,6 +3,7 @@
  *
  * <html data-theme="modern|minimal"> is set before first paint (see layout.tsx).
  * Minimal = the original per-calculator designs, untouched.
+ * 3D      = Modern plus a WebGL scene and scroll-driven 3D motion (see three-d.css).
  * Modern  = a floating glass nav, a living aurora tinted with each page's colours,
  *           and a softer, deeper, more animated treatment of every calculator.
  *           It keeps each calculator's own palette and fonts, and follows the
@@ -15,9 +16,15 @@
   --nd-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
-/* ---------- what shows in which theme ---------- */
-html[data-theme="modern"] .nd-minimal-only,
-html:not([data-theme="modern"]) .nd-modern-only { display: none !important; }
+/* ---------- what shows in which theme ----------
+   nd-minimal-only / nd-modern-only / nd-3d-only: one theme each.
+   nd-fancy: Modern and 3D (the glass nav, the aurora). */
+html:not([data-theme="minimal"]) .nd-minimal-only,
+html:not([data-theme="modern"]) .nd-modern-only,
+html:not([data-theme="3d"]) .nd-3d-only,
+html[data-theme="minimal"] .nd-fancy { display: none !important; }
+/* A page with its own 3D view (an .nd-3d-only block in <main>) hides the shared calculator after it in the 3D theme. */
+html[data-theme="3d"] .nd-frame > main > .nd-3d-only ~ * { display: none !important; }
 
 .nd-frame { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
@@ -25,9 +32,9 @@ html:not([data-theme="modern"]) .nd-modern-only { display: none !important; }
 ::view-transition-new(root) { animation-duration: 0.45s; animation-timing-function: ease; }
 
 /* ---------- Modern canvas + aurora ---------- */
-html[data-theme="modern"] { --background: #f4f6f6; --foreground: #0f1c1d; }
+html:is([data-theme="modern"], [data-theme="3d"]) { --background: #f4f6f6; --foreground: #0f1c1d; }
 @media (prefers-color-scheme: dark) {
-  html[data-theme="modern"] { --background: #06090b; --foreground: #eef3f3; }
+  html:is([data-theme="modern"], [data-theme="3d"]) { --background: #06090b; --foreground: #eef3f3; }
 }
 
 .nd-aurora {
@@ -99,7 +106,7 @@ html[data-theme="modern"] { --background: #f4f6f6; --foreground: #0f1c1d; }
    Every calculator renders  main > div.root > header + content sections,
    so the structure (not hashed CSS module names) is what we target.
    ===================================================================== */
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child {
   --m-card: rgba(255, 255, 255, 0.68);
   --m-field: rgba(255, 255, 255, 0.85);
   --m-rule: rgba(15, 28, 29, 0.09);
@@ -111,21 +118,21 @@ html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child {
   padding-bottom: 24px;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child {
+  html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child {
     --m-card: rgba(255, 255, 255, 0.05);
     --m-field: rgba(0, 0, 0, 0.28);
     --m-rule: rgba(255, 255, 255, 0.1);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child { --m-card: #ffffff; --m-field: #ffffff; }
+  html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child { --m-card: #ffffff; --m-field: #ffffff; }
 }
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
-  html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child { --m-card: #12181b; --m-field: #0c1113; }
+  html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child { --m-card: #12181b; --m-field: #0c1113; }
 }
 
 /* the coloured page header becomes a floating hero card under the nav */
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header {
   width: min(1200px, calc(100% - 24px));
   margin: 84px auto 0;
   padding-top: 36px;
@@ -138,32 +145,32 @@ html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > 
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   animation: nd-rise 0.9s var(--nd-ease) backwards;
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header > div {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header > div {
   padding-inline: clamp(20px, 4vw, 44px);
 }
 /* headers with no colour of their own (PPF, EMI) get a glass surface; zero specificity, so a module's own background wins */
-:where(html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header) {
+:where(html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header) {
   background-color: var(--m-card);
   border-bottom: 0;
 }
 /* the nav already links home (PPF has its own back-link bar above the calculator) */
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > nav { display: none; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header a[href="/"] { display: none; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header h1 {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > nav { display: none; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header a[href="/"] { display: none; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header h1 {
   letter-spacing: -0.035em;
   margin-top: 8px;
   animation: nd-rise 0.9s 0.08s var(--nd-ease) backwards;
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > header p {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > header p {
   animation: nd-rise 0.9s 0.16s var(--nd-ease) backwards;
 }
 
 /* content sections glide in as they scroll into view */
-html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > :not(header) {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > :not(header) {
   animation: nd-rise 0.9s 0.22s var(--nd-ease) backwards;
 }
 @supports (animation-timeline: view()) {
-  html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > :not(header):not(:nth-child(2)) {
+  html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] > main > div:last-child > :not(header):not(:nth-child(2)) {
     animation: nd-reveal linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 40%;
@@ -171,60 +178,60 @@ html[data-theme="modern"] .nd-frame[data-page="calc"] > main > div:last-child > 
 }
 
 /* softer, rounder controls with a page-coloured focus glow */
-html[data-theme="modern"] .nd-frame[data-page="calc"] :is(input[type="number"], input[type="text"], input[type="date"], input:not([type]), select) {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] :is(input[type="number"], input[type="text"], input[type="date"], input:not([type]), select) {
   border-radius: 14px;
   transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] :is(input, select):focus-visible {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] :is(input, select):focus-visible {
   outline: 2px solid var(--g);
   outline-offset: 1px;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--g) 22%, transparent);
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] button { transition: transform 0.18s var(--nd-spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] button:active { transform: scale(0.96); }
-html[data-theme="modern"] .nd-frame[data-page="calc"] button[aria-pressed="true"] { box-shadow: 0 8px 20px -12px var(--g); }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] button:not(.nd-3d-own *) { transition: transform 0.18s var(--nd-spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] button:not(.nd-3d-own *):active { transform: scale(0.96); }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] button:not(.nd-3d-own *)[aria-pressed="true"] { box-shadow: 0 8px 20px -12px var(--g); }
 
 /* Apple-style sliders: hairline track, large white knob */
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"] {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *) {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   height: 32px;
   cursor: pointer;
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]::-webkit-slider-runnable-track {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *)::-webkit-slider-runnable-track {
   height: 6px; border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--g) 70%, transparent), color-mix(in srgb, var(--g) 25%, rgba(120, 130, 135, 0.3)));
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]::-moz-range-track {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *)::-moz-range-track {
   height: 6px; border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--g) 70%, transparent), color-mix(in srgb, var(--g) 25%, rgba(120, 130, 135, 0.3)));
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]::-webkit-slider-thumb {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *)::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 26px; height: 26px; margin-top: -10px; border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 0 0 color-mix(in srgb, var(--g) 30%, transparent);
   transition: transform 0.2s var(--nd-spring), box-shadow 0.2s ease;
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]::-moz-range-thumb {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *)::-moz-range-thumb {
   width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 3px 10px rgba(0, 0, 0, 0.25);
 }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]:focus-visible { outline: none; box-shadow: none; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] input[type="range"]:focus-visible::-webkit-slider-thumb {
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *):active::-webkit-slider-thumb { transform: scale(1.12); }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *):focus-visible { outline: none; box-shadow: none; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] input[type="range"]:not(.nd-3d-own *):focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 0 6px color-mix(in srgb, var(--g) 35%, transparent);
 }
 
 /* cards and tables: gentle depth and hover */
-html[data-theme="modern"] .nd-frame[data-page="calc"] dl > div { transition: transform 0.25s var(--nd-ease), box-shadow 0.25s ease; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] dl > div:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -24px var(--g); }
-html[data-theme="modern"] .nd-frame[data-page="calc"] tbody tr { transition: background 0.15s ease; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] h2 { letter-spacing: -0.025em; }
-html[data-theme="modern"] .nd-frame[data-page="calc"] details > summary { transition: color 0.2s ease; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] dl:not(.nd-3d-own *) > div { transition: transform 0.25s var(--nd-ease), box-shadow 0.25s ease; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] dl:not(.nd-3d-own *) > div:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -24px var(--g); }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] tbody tr { transition: background 0.15s ease; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] h2 { letter-spacing: -0.025em; }
+html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame[data-page="calc"] details > summary { transition: color 0.2s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   .nd-aurora i { animation: none !important; transition: none !important; }
-  html[data-theme="modern"] .nd-frame * { animation: none !important; }
+  html:is([data-theme="modern"], [data-theme="3d"]) .nd-frame * { animation: none !important; }
 }

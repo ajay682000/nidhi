@@ -1,31 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import styles from "./emi.module.css";
 import { inr, short } from "@/lib/ppf";
-import { NOCOST_DEFAULTS, NOCOST_TENURES, calcNoCost, type NoCostInputs } from "@/lib/emi";
-
-const KEY = "emi-nocost-v1";
+import { NOCOST_TENURES } from "@/lib/emi";
+import { useNoCost } from "./useEmi";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function NoCostEmi() {
-  const [s, setS] = useState<NoCostInputs>(NOCOST_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...NOCOST_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<NoCostInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcNoCost(s), [s]);
+  const { s, set, res, reset, dirty } = useNoCost();
   const num = (v: string, max: number) => Math.max(0, Math.min(max, +v || 0));
 
   return (
@@ -95,6 +77,7 @@ export default function NoCostEmi() {
               </div>
             </div>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
       </div>
 

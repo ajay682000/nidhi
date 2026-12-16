@@ -1,19 +1,22 @@
 "use client";
 
-// Site theme: "modern" (default, interactive) or "minimal" (the original calm look).
+// Site theme: "modern" (default, interactive), "minimal" (the original calm look)
+// or "3d" (cinematic, scroll-driven 3D).
 // The choice lives in localStorage and on <html data-theme>. An inline script in the
 // root layout applies it before first paint, so there is no flash on load.
 
 import { useSyncExternalStore } from "react";
 
-import { DEFAULT_THEME, THEME_KEY, type Theme } from "./theme-script";
+import { DEFAULT_THEME, THEME_KEY, THEMES, type Theme } from "./theme-script";
 
 export type { Theme };
 
 const EVENT = "nidhi-theme-change";
 
+const valid = (v: string | null): Theme => (THEMES.includes(v as Theme) ? (v as Theme) : DEFAULT_THEME);
+
 function read(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "minimal" ? "minimal" : "modern";
+  return valid(document.documentElement.getAttribute("data-theme"));
 }
 
 export function setTheme(t: Theme) {
@@ -34,7 +37,7 @@ function subscribe(cb: () => void) {
   // Another tab changed the theme: follow it here too.
   const onStorage = (e: StorageEvent) => {
     if (e.key !== THEME_KEY) return;
-    document.documentElement.setAttribute("data-theme", e.newValue === "minimal" ? "minimal" : "modern");
+    document.documentElement.setAttribute("data-theme", valid(e.newValue));
     cb();
   };
   window.addEventListener(EVENT, cb);

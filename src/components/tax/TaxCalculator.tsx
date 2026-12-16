@@ -2,20 +2,11 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./tax.module.css";
 import { inr, short } from "@/lib/ppf";
-import {
-  LIMITS, STD_DED, TAX_DEFAULTS, breakEvenDeductions, calcTax,
-  type Age, type RegimeResult, type TaxInputs,
-} from "@/lib/tax";
-
-const KEY = "tax-calc-v1";
-const AGES: { v: Age; label: string }[] = [
-  { v: "lt60", label: "Under 60" },
-  { v: "60to80", label: "60 to 79" },
-  { v: "80plus", label: "80+" },
-];
+import { LIMITS, STD_DED, type RegimeResult, type TaxInputs } from "@/lib/tax";
+import { AGES, useTax } from "./useTax";
+import ResetButton from "@/components/theme/ResetButton";
 
 type NumKey = Exclude<keyof TaxInputs, "age">;
 
@@ -70,31 +61,10 @@ function Breakdown({ r, title }: { r: RegimeResult; title: string }) {
 }
 
 export default function TaxCalculator() {
-  const [s, setS] = useState<TaxInputs>(TAX_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...TAX_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<TaxInputs>) => setS((p) => ({ ...p, ...patch }));
+  const { s, set, reset, dirty, view, oldDedNow } = useTax();
   const num = (k: NumKey) => ({ value: s[k], onChange: (v: number) => set({ [k]: v } as Partial<TaxInputs>) });
 
-  const view = useMemo(() => {
-    const nw = calcTax(s, "new"), old = calcTax(s, "old");
-    return { nw, old, diff: Math.abs(nw.total - old.total), best: nw.total <= old.total ? "new" : "old", be: breakEvenDeductions(s) };
-  }, [s]);
   const { nw, old } = view;
-  const oldDedNow = s.hra + Math.min(s.c80, LIMITS.c80) + Math.min(s.d80, LIMITS.d80) + Math.min(s.nps1b, LIMITS.nps1b) + Math.min(s.homeInt, LIMITS.homeInt) + s.otherDed;
 
   const card = (r: RegimeResult, name: string) => {
     const win = view.diff >= 1 && view.best === r.regime;
@@ -159,6 +129,7 @@ export default function TaxCalculator() {
             <Money id="tx-enps" label="Employer's NPS contribution" hint="80CCD(2)" {...num("empNps")} />
             <p className={styles.under}>Standard deduction of {short(STD_DED.new)} (new) or {short(STD_DED.old)} (old) is applied to salary automatically.</p>
           </fieldset>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

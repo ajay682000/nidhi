@@ -144,3 +144,7 @@
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { animation: none !important; transition: none !important; }
 }
+
+/* Modern: the header is a floating card, so the content sits below it instead of overlapping it */
+:global(html:not([data-theme="minimal"])) .header { padding-bottom: 36px; }
+:global(html:not([data-theme="minimal"])) .main { margin-top: 24px; }

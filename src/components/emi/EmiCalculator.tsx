@@ -2,62 +2,20 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import styles from "./emi.module.css";
 import NoCostEmi from "./NoCostEmi";
 import { inr, short } from "@/lib/ppf";
-import {
-  EMI_DEFAULTS, LOAN_PRESETS, calcEmi, fmtMonth, monthIso, parseMonth,
-  type EmiInputs, type TenureUnit,
-} from "@/lib/emi";
-
-const KEY = "emi-calc-v1";
-const MODE_KEY = "emi-mode-v1";
-type Mode = "loan" | "nocost";
-const FALLBACK_START = new Date(2026, 0, 1); // replaced by this month after hydration
-
-const plural = (n: number, w: string) => n + " " + w + (n === 1 ? "" : "s");
-const monthsText = (n: number) => {
-  const y = Math.floor(n / 12), m = n % 12;
-  return [y ? plural(y, "year") : "", m ? plural(m, "month") : ""].filter(Boolean).join(" ") || "0 months";
-};
+import { LOAN_PRESETS, fmtMonth, monthIso, type EmiInputs, type TenureUnit } from "@/lib/emi";
+import { monthsText, plural, useEmi, useEmiMode } from "./useEmi";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function EmiCalculator() {
-  const [s, setS] = useState<EmiInputs>(EMI_DEFAULTS);
-  const [thisMonth, setThisMonth] = useState<Date>(FALLBACK_START);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: put, reset, dirty, loaded, thisMonth, view } = useEmi();
+  const [mode, setMode] = useEmiMode();
   const [open, setOpen] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [mode, setModeState] = useState<Mode>("loan");
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...EMI_DEFAULTS, ...v });
-      if (localStorage.getItem(MODE_KEY) === "nocost") setModeState("nocost");
-    } catch {}
-    setThisMonth(new Date(t.getFullYear(), t.getMonth(), 1));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const setMode = (m: Mode) => {
-    setModeState(m);
-    try { localStorage.setItem(MODE_KEY, m); } catch {}
-  };
-  const set = (patch: Partial<EmiInputs>) => { setS((p) => ({ ...p, ...patch })); setOpen(null); setPicked(null); };
-  const start = parseMonth(s.start) || thisMonth;
-
-  const view = useMemo(() => {
-    const res = calcEmi(s, start);
-    const base = s.extra > 0 ? calcEmi(s, start, 0) : res;
-    return { res, base, saved: base.interest - res.interest, cut: base.months.length - res.months.length };
-  }, [s, start]);
+  const set = (patch: Partial<EmiInputs>) => { put(patch); setOpen(null); setPicked(null); };
   const { res, base } = view;
 
   const maxTenure = s.unit === "y" ? 30 : 360;
@@ -160,6 +118,7 @@ export default function EmiCalculator() {
               </div>
             </div>
           </div>
+          <ResetButton onReset={() => { reset(); setPicked(null); setOpen(null); }} dirty={dirty} />
         </form>
       </div>
 
