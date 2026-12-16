@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { TOOLS } from "@/lib/tools";
 import Scene3D from "@/components/three/Scene3D";
+import CalcMenu from "./CalcMenu";
 import ModernNav from "./ModernNav";
 import ThemeSwitch from "./ThemeSwitch";
 import styles from "./theme.module.css";
@@ -24,7 +25,7 @@ function vivid(hex: string) {
  * Wraps every page. In the Modern and 3D themes it adds the glass navigation and a
  * living aurora backdrop tinted with the page's colours; the 3D theme adds a WebGL
  * coin scene and scroll-driven 3D motion on top. In the Minimal theme it only adds
- * a small floating theme switch on calculator pages (the home bar carries its own).
+ * a small floating calculators menu and theme switch on calculator pages (the home bar carries its own).
  */
 export default function ThemeFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -60,6 +61,7 @@ export default function ThemeFrame({ children }: { children: React.ReactNode }) 
       <ModernNav tool={tool} />
       {path !== "/" && (
         <div className={`${styles.floatSwitch} nd-minimal-only`}>
+          <CalcMenu />
           <ThemeSwitch />
         </div>
       )}

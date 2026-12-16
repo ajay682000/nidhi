@@ -3,7 +3,9 @@ import Link from "next/link";
 import HomeTools from "@/components/home/HomeTools";
 import Home3D from "@/components/home3d/Home3D";
 import ModernHome from "@/components/modern-home/ModernHome";
+import CalcMenu from "@/components/theme/CalcMenu";
 import ThemeSwitch from "@/components/theme/ThemeSwitch";
+import themeStyles from "@/components/theme/theme.module.css";
 import { TOOLS } from "@/lib/tools";
 import styles from "@/components/home/home.module.css";
 
@@ -29,7 +31,10 @@ function MinimalHome() {
           </Link>
           <span className={styles.barEnd}>
             <span className={styles.barNote}>{TOOLS.length} calculators · FY 2026-27</span>
-            <ThemeSwitch />
+            <span className={themeStyles.minimalBar}>
+              <CalcMenu />
+              <ThemeSwitch />
+            </span>
           </span>
         </div>
       </header>
