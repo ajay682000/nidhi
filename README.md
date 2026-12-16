@@ -127,4 +127,4 @@ Defaults reflect the rules as of December 2026. Each calculator lets you change 
 
 ## License
 
-See [LICENSE](LICENSE).
+[MIT](LICENSE). You're free to use, change and share the code, including commercially, as long as you keep the copyright and license notice.
