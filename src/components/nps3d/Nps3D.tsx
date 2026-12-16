@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { MAX_LUMP, SMALL_CORPUS, TAX_FREE_PCT, type Sector } from "@/lib/nps";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./nps3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "New exit rule", d: "From December 2025, non-government subscribers can take up to 80% as a lump sum at 60; at least 20% must buy an annuity. Government employees stay at 60% and 40%." },
@@ -220,6 +221,7 @@ function Controls({ nps }: { nps: N }) {
           ))}
         </div>
       </div>
+      <ResetButton onReset={nps.reset} dirty={nps.dirty} className={shell.reset} />
     </form>
   );
 }

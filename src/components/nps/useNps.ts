@@ -11,7 +11,7 @@ export const RETURNS = [8, 10, 12];
 const useStore = persisted("nps-calc-v1", NPS_DEFAULTS);
 
 export function useNps() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcNps(s), [s]);
-  return { s, set, res };
+  return { s, set, reset, dirty, res };
 }

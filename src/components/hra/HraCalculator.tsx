@@ -6,9 +6,10 @@ import styles from "./hra.module.css";
 import { inr } from "@/lib/ppf";
 import { METRO_CITIES, OTHER_CITY, type HraInputs } from "@/lib/hra";
 import { SLABS, useHra } from "./useHra";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function HraCalculator() {
-  const { s, set, res, per, spanText, switchPeriod, tip } = useHra();
+  const { s, set, reset, dirty, res, per, spanText, switchPeriod, tip } = useHra();
   const top = Math.max(1, ...res.rules.map((r) => r.value));
   const field = (key: "basic" | "da" | "hra" | "rent", label: string, hint: string) => (
     <div>
@@ -63,6 +64,7 @@ export default function HraCalculator() {
             </select>
             <p className={styles.under}>Only the city limits count, not suburbs or satellite towns like Gurugram, Noida or Thane.</p>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

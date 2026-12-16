@@ -13,7 +13,7 @@ export const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.get
 const useStore = persisted("mis-calc-v1", MIS_DEFAULTS);
 
 export function useMis() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const today = useToday();
   const loaded = useHydrated();
   const thisMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth(), 1), [today]);
@@ -21,5 +21,5 @@ export function useMis() {
   const start = useMemo(() => parseMonth(s.start) || thisMonth, [s.start, thisMonth]);
   const first = addMonths(start, 1);
   const maturity = addMonths(start, MIS_MONTHS);
-  return { s, set, res, loaded, thisMonth, start, first, maturity };
+  return { s, set, reset, dirty, res, loaded, thisMonth, start, first, maturity };
 }

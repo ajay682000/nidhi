@@ -7,9 +7,10 @@ import styles from "./rd.module.css";
 import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { RD_SENIOR_EXTRA, type RdInputs } from "@/lib/rd";
 import { AMOUNTS, SLABS, TENURES, tenureText, useRd } from "./useRd";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function RdCalculator() {
-  const { s, set: setRaw, today, loaded, view, res, interest, depPct } = useRd();
+  const { s, set: setRaw, reset, dirty, today, loaded, view, res, interest, depPct } = useRd();
   const [picked, setPicked] = useState<number | null>(null);
   const set = (patch: Partial<RdInputs>) => { setRaw(patch); setPicked(null); };
   const setMonths = (v: number) => { const n = Math.round(v); if (n >= 6 && n <= 120) set({ months: n }); };
@@ -106,6 +107,7 @@ export default function RdCalculator() {
               </select>
             </div>
           </div>
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

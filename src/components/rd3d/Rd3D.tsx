@@ -8,6 +8,7 @@ import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { RD_SENIOR_EXTRA, rdValue } from "@/lib/rd";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./rd3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Same date every month", d: "Instalments are due on the same date as your first one. Late instalments usually attract a small penalty." },
@@ -229,6 +230,7 @@ function Controls({ rd }: { rd: Rd }) {
           ))}
         </div>
       </div>
+      <ResetButton onReset={rd.reset} dirty={rd.dirty} className={shell.reset} />
     </form>
   );
 }

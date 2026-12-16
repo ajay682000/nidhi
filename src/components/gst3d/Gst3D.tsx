@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme";
 import { GST_SLABS, calcGst, inr2, type GstInputs, type GstMode } from "@/lib/gst";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./gst3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Add GST", d: "GST = amount × rate ÷ 100. Total = amount + GST." },
@@ -179,6 +180,7 @@ function Controls({ g }: { g: G }) {
           <button type="button" aria-pressed={s.supply === "inter"} onClick={() => set({ supply: "inter" })}>To another state<small>IGST</small></button>
         </div>
       </div>
+      <ResetButton onReset={g.reset} dirty={g.dirty} className={shell.reset} />
     </form>
   );
 }

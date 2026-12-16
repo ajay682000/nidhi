@@ -16,7 +16,7 @@ const useStore = persisted("emi-calc-v1", EMI_DEFAULTS);
 const useNoCostStore = persisted("emi-nocost-v1", NOCOST_DEFAULTS);
 
 export function useEmi() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const today = useToday();
   const loaded = useHydrated();
   const thisMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth(), 1), [today]);
@@ -26,13 +26,13 @@ export function useEmi() {
     const base = s.extra > 0 ? calcEmi(s, start, 0) : res;
     return { res, base, saved: base.interest - res.interest, cut: base.months.length - res.months.length };
   }, [s, start]);
-  return { s, set, loaded, thisMonth, start, view };
+  return { s, set, reset, dirty, loaded, thisMonth, start, view };
 }
 
 export function useNoCost() {
-  const [s, set] = useNoCostStore();
+  const [s, set, reset, dirty] = useNoCostStore();
   const res = useMemo(() => calcNoCost(s), [s]);
-  return { s, set, res };
+  return { s, set, reset, dirty, res };
 }
 
 // Which calculator the EMI page shows: the loan or No Cost EMI. Saved as a plain string.

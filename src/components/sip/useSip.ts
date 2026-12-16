@@ -16,8 +16,8 @@ export const RETURNS = [
 const useStore = persisted("sip-calc-v1", SIP_DEFAULTS);
 
 export function useSip() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcSip(s), [s]);
   const level = useMemo(() => (s.stepUp > 0 ? calcSip({ ...s, stepUp: 0 }) : null), [s]);
-  return { s, set, res, level };
+  return { s, set, reset, dirty, res, level };
 }

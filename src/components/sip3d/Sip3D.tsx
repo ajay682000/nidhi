@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme";
 import { inr, short } from "@/lib/ppf";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./sip3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const STEPS = [0, 5, 10, 15];
 const NOTES = [
@@ -197,6 +198,7 @@ function Controls({ sip }: { sip: S }) {
           </span>
         </div>
       </div>
+      <ResetButton onReset={sip.reset} dirty={sip.dirty} className={shell.reset} />
     </form>
   );
 }

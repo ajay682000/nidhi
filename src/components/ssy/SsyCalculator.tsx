@@ -7,9 +7,10 @@ import styles from "./ssy.module.css";
 import { inr, short } from "@/lib/ppf";
 import { DEPOSIT_YEARS, SSY_MAX, SSY_MIN, SSY_RATE, TERM_YEARS, type SsyFreq, type SsyInputs } from "@/lib/ssy";
 import { PRESETS, useSsy } from "./useSsy";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function SsyCalculator() {
-  const { s, set: setRaw, res, fy, steps } = useSsy();
+  const { s, set: setRaw, reset, dirty, res, fy, steps } = useSsy();
   const [picked, setPicked] = useState<number | null>(null);
   const set = (patch: Partial<SsyInputs>) => { setRaw(patch); setPicked(null); };
 
@@ -90,6 +91,7 @@ export default function SsyCalculator() {
             </div>
           </div>
           {s.rate !== SSY_RATE && <button type="button" className={styles.reset} onClick={() => set({ rate: SSY_RATE })}>Use the current rate ({SSY_RATE}%)</button>}
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.card} aria-live="polite">

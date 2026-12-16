@@ -8,6 +8,7 @@ import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { LIMIT_80C, NSC_MIN, NSC_RATE, NSC_TERM } from "@/lib/nsc";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./nsc3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Interest is 7.7%", d: "For October–December 2026, unchanged since April 2023. The rate when you buy stays fixed for all 5 years." },
@@ -204,6 +205,7 @@ function Controls({ nsc }: { nsc: Nsc }) {
           <p className={shell.under}>₹1.5 lakh minus what you&apos;ve already put in PPF, ELSS, insurance and so on this year.</p>
         </div>
       </fieldset>
+      <ResetButton onReset={nsc.reset} dirty={nsc.dirty} className={shell.reset} />
     </form>
   );
 }

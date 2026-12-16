@@ -8,9 +8,10 @@ import { inr, short } from "@/lib/ppf";
 import { fmtMonth, monthIso } from "@/lib/emi";
 import { MIS_LIMIT, MIS_MIN, MIS_RATE, SLABS, type MisHolder } from "@/lib/mis";
 import { PRESETS, addMonths, useMis } from "./useMis";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function MisCalculator() {
-  const { s, set, res, loaded, thisMonth, start, first, maturity } = useMis();
+  const { s, set, reset, dirty, res, loaded, thisMonth, start, first, maturity } = useMis();
 
   const years = useMemo(() => {
     const out: { label: string; months: Date[] }[] = [];
@@ -101,6 +102,7 @@ export default function MisCalculator() {
               </div>
             </div>
           )}
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.envelope} aria-live="polite">

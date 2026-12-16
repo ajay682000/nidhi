@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { LOAN_PRESETS, NOCOST_TENURES, fmtMonth, monthIso, type TenureUnit } from "@/lib/emi";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./emi3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "The formula", d: "EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1), where r is the yearly rate ÷ 12 and n is the number of months." },
@@ -230,6 +231,7 @@ function Controls({ emi }: { emi: E }) {
         <label className={shell.lab} htmlFor="e3-start">First EMI</label>
         <input id="e3-start" className={shell.date} type="month" value={s.start || (loaded ? monthIso(thisMonth) : "")} onChange={(e) => set({ start: e.target.value })} />
       </div>
+      <ResetButton onReset={emi.reset} dirty={emi.dirty} className={shell.reset} />
     </form>
   );
 }
@@ -363,7 +365,8 @@ function Years({ emi, sectionRef }: { emi: E; sectionRef: React.RefObject<HTMLEl
 
 /** No Cost EMI as a price tag: the front shows the offer, the back shows what it really costs. */
 function NoCost() {
-  const { s, set, res } = useNoCost();
+  const nc = useNoCost();
+  const { s, set, res } = nc;
   const [flipped, setFlipped] = useState(false);
   const num = (v: string, max: number) => clamp(+v || 0, 0, max);
   const price = clamp(s.price, 1000, 300000);
@@ -421,6 +424,7 @@ function NoCost() {
               </div>
             </div>
           </div>
+          <ResetButton onReset={nc.reset} dirty={nc.dirty} className={shell.reset} />
         </form>
 
         <div className={styles.tagSide}>

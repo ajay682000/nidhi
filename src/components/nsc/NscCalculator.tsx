@@ -6,9 +6,10 @@ import styles from "./nsc.module.css";
 import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { LIMIT_80C, NSC_MIN, NSC_RATE, NSC_TERM } from "@/lib/nsc";
 import { PRESETS, SLABS, useNsc } from "./useNsc";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function NscCalculator() {
-  const { s, set, res, today, loaded, bought, matures, better } = useNsc();
+  const { s, set, reset, dirty, res, today, loaded, bought, matures, better } = useNsc();
   const top = res.maturity || 1;
 
   return (
@@ -76,6 +77,7 @@ export default function NscCalculator() {
             </div>
             <p className={styles.hint}>₹1.5 lakh minus what you&apos;ve already put in PPF, ELSS, insurance and so on this year.</p>
           </fieldset>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.cert} aria-live="polite">

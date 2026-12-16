@@ -4,9 +4,10 @@ import styles from "./emi.module.css";
 import { inr, short } from "@/lib/ppf";
 import { NOCOST_TENURES } from "@/lib/emi";
 import { useNoCost } from "./useEmi";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function NoCostEmi() {
-  const { s, set, res } = useNoCost();
+  const { s, set, res, reset, dirty } = useNoCost();
   const num = (v: string, max: number) => Math.max(0, Math.min(max, +v || 0));
 
   return (
@@ -76,6 +77,7 @@ export default function NoCostEmi() {
               </div>
             </div>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
       </div>
 

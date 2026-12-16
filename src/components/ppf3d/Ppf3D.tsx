@@ -9,6 +9,8 @@ import { PRESETS, usePpf } from "@/components/ppf/usePpf";
 import { useTheme } from "@/lib/theme";
 import { MONTHS, fmtDate, inr, iso, parseDate, short, type Row } from "@/lib/ppf";
 import styles from "./ppf3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
+import shell from "@/components/three/shell3d.module.css";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rise = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -242,6 +244,7 @@ export default function Ppf3D() {
                 <p className={styles.hint}>Deposits are assumed to be made by the 5th, so they earn interest for that month.</p>
               </div>
             </details>
+            <ResetButton onReset={ppf.reset} dirty={ppf.dirty} className={shell.reset} />
           </form>
 
           <section className={styles.floorPanel} aria-label="Result">

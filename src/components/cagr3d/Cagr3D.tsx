@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { fmtYears } from "@/lib/cagr";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./cagr3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "The formula", d: "CAGR = (final ÷ start) ^ (1 ÷ years) − 1. It's the one steady rate that ends in the same place as the real, bumpy ride." },
@@ -251,6 +252,7 @@ function Controls({ cg }: { cg: C }) {
           </span>
         </div>
       </div>
+      <ResetButton onReset={cg.reset} dirty={cg.dirty} className={shell.reset} />
     </form>
   );
 }

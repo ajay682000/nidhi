@@ -6,9 +6,10 @@ import styles from "./gratuity.module.css";
 import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { plural, useGratuity } from "./useGratuity";
 import { GRATUITY_CAP, type EmpType, type Reason } from "@/lib/gratuity";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function GratuityCalculator() {
-  const { s, set, today, loaded, join, leave, view } = useGratuity();
+  const { s, set, reset, dirty, today, loaded, join, leave, view } = useGratuity();
   const { res } = view;
   const svc = res.service;
   const topMile = Math.max(1, ...view.miles.map((m) => m.amt));
@@ -83,6 +84,7 @@ export default function GratuityCalculator() {
             <label><input type="checkbox" checked={s.covered} onChange={(e) => set({ covered: e.target.checked })} /> Employer has 10 or more employees <span className={styles.hint}>(covered by the law)</span></label>
             <label><input type="checkbox" checked={s.govt} onChange={(e) => set({ govt: e.target.checked })} /> Government employee <span className={styles.hint}>(fully tax-free)</span></label>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.card} aria-live="polite">

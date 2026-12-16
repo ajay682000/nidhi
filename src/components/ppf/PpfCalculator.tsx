@@ -3,10 +3,11 @@
 import styles from "./ppf.module.css";
 import { MONTHS, inr, iso, short } from "@/lib/ppf";
 import { PRESETS, usePpf } from "./usePpf";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function PpfCalculator() {
   const {
-    s, set, setExtra, dated, view, rows, inv, mat, bars, picked, setPicked, pickedRow,
+    s, set, reset, dirty, setExtra, dated, view, rows, inv, mat, bars, picked, setPicked, pickedRow,
     switchMode, setOpen, setMatMode, setYrs, setRate, addExtra, removeExtra,
   } = usePpf();
 
@@ -131,6 +132,7 @@ export default function PpfCalculator() {
           </div>
 
           <p className={styles.note}>Deposits are assumed to be made by the 5th, so they earn interest for that month.</p>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.res} aria-live="polite">

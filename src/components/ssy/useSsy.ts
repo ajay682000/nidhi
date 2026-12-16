@@ -12,7 +12,7 @@ export const PRESETS: Record<SsyFreq, number[]> = { yearly: [12000, 50000, 10000
 const useStore = persisted("ssy-calc-v1", SSY_DEFAULTS);
 
 export function useSsy() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcSsy(s), [s]);
   const fy = (y: number) => res.rows[y - 1]?.fy ?? "";
 
@@ -29,5 +29,5 @@ export function useSsy() {
     { tag: "Maturity", year: TERM_YEARS, age: s.age + TERM_YEARS, when: `FY ${fy(TERM_YEARS)}`, text: `Receives ${short(res.maturity)}, all tax-free.` },
   ];
 
-  return { s, set, res, fy, setFreq, steps };
+  return { s, set, reset, dirty, res, fy, setFreq, steps };
 }

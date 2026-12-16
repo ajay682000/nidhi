@@ -14,12 +14,12 @@ export const SLABS = [0, 5, 10, 15, 20, 25, 30];
 const useStore = persisted("nsc-calc-v1", NSC_DEFAULTS);
 
 export function useNsc() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const today = useToday();
   const loaded = useHydrated();
   const res = useMemo(() => calcNsc(s), [s]);
   const bought = useMemo(() => parseDate(s.purchase) || today, [s.purchase, today]);
   const matures = addMonths(bought, NSC_TERM * 12);
   const better: "old" | "new" = res.oldRegime.net >= res.newRegime.net ? "old" : "new";
-  return { s, set, res, today, loaded, bought, matures, better };
+  return { s, set, reset, dirty, res, today, loaded, bought, matures, better };
 }

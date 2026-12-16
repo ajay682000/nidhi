@@ -9,6 +9,7 @@ import { fmtMonth, monthIso } from "@/lib/emi";
 import { MIS_LIMIT, MIS_MIN, MIS_MONTHS, MIS_RATE, SLABS, type MisHolder } from "@/lib/mis";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./mis3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Interest is 7.4%", d: "A year, for October–December 2026, fixed for the whole 5 years once you open the account." },
@@ -260,6 +261,7 @@ function Controls({ mis }: { mis: Mis }) {
           </span>
         </div>
       )}
+      <ResetButton onReset={mis.reset} dirty={mis.dirty} className={shell.reset} />
     </form>
   );
 }

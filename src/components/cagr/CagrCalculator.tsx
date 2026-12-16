@@ -7,11 +7,12 @@ import styles from "./cagr.module.css";
 import { inr, short } from "@/lib/ppf";
 import { fmtYears } from "@/lib/cagr";
 import { MODES, pct, useCagr } from "./useCagr";
+import ResetButton from "@/components/theme/ResetButton";
 
 const W = 640, H = 240, PAD = 8;
 
 export default function CagrCalculator() {
-  const { s, set, res } = useCagr();
+  const { s, set, res, reset, dirty } = useCagr();
   const up = res.rate >= 0;
   const money = (v: string) => Math.max(0, +v || 0);
 
@@ -148,6 +149,7 @@ export default function CagrCalculator() {
               </div>
             </div>
           </fieldset>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.quote} aria-live="polite">

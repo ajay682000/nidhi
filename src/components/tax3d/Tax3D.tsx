@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { LIMITS, STD_DED, type Regime, type RegimeResult, type SlabLine, type TaxInputs } from "@/lib/tax";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./tax3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "New regime is the default", d: "Salaried people can pick either regime every year when filing. People with business income can switch back to the new regime only once." },
@@ -206,6 +207,7 @@ function Controls({ tx }: { tx: T }) {
         <Money tx={tx} k="otherDed" id="t4-od" label="Other deductions" hint="80E, 80G, 80TTA, prof. tax" />
       </details>
       <p className={shell.under}>Standard deduction of {short(STD_DED.new)} (new) or {short(STD_DED.old)} (old) is applied to salary automatically.</p>
+      <ResetButton onReset={tx.reset} dirty={tx.dirty} className={shell.reset} />
     </form>
   );
 }

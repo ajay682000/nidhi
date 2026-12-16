@@ -10,6 +10,7 @@ import {
   iso, parseDate, span, stdMaturity,
   type Extra, type Inputs,
 } from "@/lib/ppf";
+import { useIsDirty } from "@/lib/persist";
 
 const KEY = "ppf-calc-v1";
 export const PRESETS = { y: [150000, 100000, 50000, 12000], m: [12500, 10000, 5000, 1000] };
@@ -33,6 +34,12 @@ function write(next: Inputs) {
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   subs.forEach((f) => f());
 }
+function resetStore() {
+  loaded = true;
+  state = DEFAULTS;
+  try { localStorage.removeItem(KEY); } catch {}
+  subs.forEach((f) => f());
+}
 function subscribe(cb: () => void) {
   subs.add(cb);
   return () => { subs.delete(cb); };
@@ -43,6 +50,8 @@ export function usePpf() {
   const [picked, setPicked] = useState<number | null>(null);
 
   const set = (patch: Partial<Inputs>) => { write({ ...state, ...patch }); setPicked(null); };
+  const reset = () => { resetStore(); setPicked(null); };
+  const dirty = useIsDirty(s, DEFAULTS);
   const setExtra = (id: string, patch: Partial<Extra>) =>
     set({ extras: state.extras.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
 
@@ -147,7 +156,7 @@ export function usePpf() {
   }, [rows, mat]);
 
   return {
-    s, set, setExtra, od, dated, view, rows, inv, mat, bars,
+    s, set, reset, dirty, setExtra, od, dated, view, rows, inv, mat, bars,
     picked, setPicked, pickedRow: picked != null ? rows[picked] ?? null : null,
     switchMode, setOpen, setMatMode, setYrs, setRate, addExtra, removeExtra,
   };

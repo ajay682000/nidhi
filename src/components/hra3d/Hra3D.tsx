@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { METRO_CITIES, OTHER_CITY, type HraInputs } from "@/lib/hra";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./hra3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Old regime only", d: "HRA exemption isn't available in the new tax regime. Use the income tax calculator to see which regime suits you." },
@@ -192,6 +193,7 @@ function Controls({ h }: { h: H }) {
         </select>
         <p className={shell.under}>Only the city limits count, not suburbs or satellite towns like Gurugram, Noida or Thane.</p>
       </div>
+      <ResetButton onReset={h.reset} dirty={h.dirty} className={shell.reset} />
     </form>
   );
 }

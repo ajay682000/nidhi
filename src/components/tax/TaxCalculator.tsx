@@ -6,6 +6,7 @@ import styles from "./tax.module.css";
 import { inr, short } from "@/lib/ppf";
 import { LIMITS, STD_DED, type RegimeResult, type TaxInputs } from "@/lib/tax";
 import { AGES, useTax } from "./useTax";
+import ResetButton from "@/components/theme/ResetButton";
 
 type NumKey = Exclude<keyof TaxInputs, "age">;
 
@@ -60,7 +61,7 @@ function Breakdown({ r, title }: { r: RegimeResult; title: string }) {
 }
 
 export default function TaxCalculator() {
-  const { s, set, view, oldDedNow } = useTax();
+  const { s, set, reset, dirty, view, oldDedNow } = useTax();
   const num = (k: NumKey) => ({ value: s[k], onChange: (v: number) => set({ [k]: v } as Partial<TaxInputs>) });
 
   const { nw, old } = view;
@@ -128,6 +129,7 @@ export default function TaxCalculator() {
             <Money id="tx-enps" label="Employer's NPS contribution" hint="80CCD(2)" {...num("empNps")} />
             <p className={styles.under}>Standard deduction of {short(STD_DED.new)} (new) or {short(STD_DED.old)} (old) is applied to salary automatically.</p>
           </fieldset>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

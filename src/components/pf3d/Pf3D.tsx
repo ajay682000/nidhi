@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { CEILINGS, TAX_FREE_CONTRIB, type PfBase } from "@/lib/pf";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./pf3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const VPF_MAX = 30;
 const NOTES = [
@@ -217,6 +218,7 @@ function Controls({ pf }: { pf: P }) {
           </span>
         </div>
       </div>
+      <ResetButton onReset={pf.reset} dirty={pf.dirty} className={shell.reset} />
     </form>
   );
 }

@@ -12,7 +12,7 @@ export const SLABS = [5, 20, 30];
 const useStore = persisted("hra-calc-v1", HRA_DEFAULTS);
 
 export function useHra() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcHra(s), [s]);
   const per = s.period === "m" ? "a month" : "a year";
   const spanText = s.period === "m" ? (s.months === 12 ? "for the year" : `for ${s.months} months`) : "for the year";
@@ -35,5 +35,5 @@ export function useHra() {
     return `The ${res.metro ? "50%" : "40%"} of salary limit applies. More rent won't increase the exemption; a higher basic salary would.`;
   })();
 
-  return { s, set, res, per, spanText, switchPeriod, tip };
+  return { s, set, reset, dirty, res, per, spanText, switchPeriod, tip };
 }

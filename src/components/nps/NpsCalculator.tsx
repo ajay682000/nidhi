@@ -7,11 +7,12 @@ import styles from "./nps.module.css";
 import { inr, short } from "@/lib/ppf";
 import { MAX_LUMP, SMALL_CORPUS, TAX_FREE_PCT, type Sector } from "@/lib/nps";
 import { RETURNS, useNps } from "./useNps";
+import ResetButton from "@/components/theme/ResetButton";
 
 const W = 640, H = 220;
 
 export default function NpsCalculator() {
-  const { s, set, res } = useNps();
+  const { s, set, res, reset, dirty } = useNps();
   const clamp = (v: string, lo: number, hi: number) => Math.max(lo, Math.min(hi, +v || 0));
 
   const chart = useMemo(() => {
@@ -118,6 +119,7 @@ export default function NpsCalculator() {
               ))}
             </div>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.card} aria-live="polite">

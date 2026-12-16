@@ -7,9 +7,10 @@ import styles from "./pf.module.css";
 import { inr, short } from "@/lib/ppf";
 import { CEILINGS, TAX_FREE_CONTRIB, type PfBase, type PfInputs } from "@/lib/pf";
 import { usePf } from "./usePf";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function PfCalculator() {
-  const { s, set: put, res } = usePf();
+  const { s, set: put, reset, dirty, res } = usePf();
   const [picked, setPicked] = useState<number | null>(null);
   const set = (patch: Partial<PfInputs>) => { put(patch); setPicked(null); };
   const f = res.first;
@@ -132,6 +133,7 @@ export default function PfCalculator() {
               ))}
             </div>
           </div>
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.book} aria-live="polite">

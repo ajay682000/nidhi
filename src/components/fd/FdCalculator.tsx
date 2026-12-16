@@ -6,9 +6,10 @@ import styles from "./fd.module.css";
 import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { SENIOR_EXTRA, type Comp, type Payout } from "@/lib/fd";
 import { AMOUNTS, COMPS, PAYOUTS, PAY_WORD, SLABS, TENURES, useFd } from "./useFd";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function FdCalculator() {
-  const { s, set, today, loaded, view, res, cum, pPct, tenureMatch } = useFd();
+  const { s, set, reset, dirty, today, loaded, view, res, cum, pPct, tenureMatch } = useFd();
 
   return (
     <div className={styles.root}>
@@ -97,6 +98,7 @@ export default function FdCalculator() {
               {SLABS.map((t) => <option key={t} value={t}>{t === 0 ? "Don't count tax" : t + "%"}</option>)}
             </select>
           </fieldset>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.cert} aria-live="polite">

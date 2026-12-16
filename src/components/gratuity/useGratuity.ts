@@ -13,7 +13,7 @@ export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`
 const useStore = persisted("gratuity-calc-v1", GRATUITY_DEFAULTS);
 
 export function useGratuity() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const today = useToday();
   const loaded = useHydrated();
   const join = useMemo(() => parseDate(s.join) || today, [s.join, today]);
@@ -26,5 +26,5 @@ export function useGratuity() {
     const miles = MILESTONES.map((y) => ({ y, amt: Math.min(GRATUITY_CAP, perYear * y), capped: perYear * y > GRATUITY_CAP }));
     return { res, bad, perYear, miles };
   }, [s, join, leave]);
-  return { s, set, today, loaded, join, leave, view };
+  return { s, set, reset, dirty, today, loaded, join, leave, view };
 }

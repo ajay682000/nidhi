@@ -8,9 +8,10 @@ import NoCostEmi from "./NoCostEmi";
 import { inr, short } from "@/lib/ppf";
 import { LOAN_PRESETS, fmtMonth, monthIso, type EmiInputs, type TenureUnit } from "@/lib/emi";
 import { monthsText, plural, useEmi, useEmiMode } from "./useEmi";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function EmiCalculator() {
-  const { s, set: put, loaded, thisMonth, view } = useEmi();
+  const { s, set: put, reset, dirty, loaded, thisMonth, view } = useEmi();
   const [mode, setMode] = useEmiMode();
   const [open, setOpen] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -117,6 +118,7 @@ export default function EmiCalculator() {
               </div>
             </div>
           </div>
+          <ResetButton onReset={() => { reset(); setPicked(null); setOpen(null); }} dirty={dirty} />
         </form>
       </div>
 

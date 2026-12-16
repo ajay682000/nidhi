@@ -9,7 +9,7 @@ import { persisted } from "@/lib/persist";
 const useStore = persisted("pf-calc-v1", PF_DEFAULTS);
 
 export function usePf() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcPf(s), [s]);
-  return { s, set, res };
+  return { s, set, reset, dirty, res };
 }

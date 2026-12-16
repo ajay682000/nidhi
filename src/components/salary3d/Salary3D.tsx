@@ -9,6 +9,8 @@ import { PCTS, signed, signedInr, useSalary } from "@/components/salary/useSalar
 import { useTheme } from "@/lib/theme";
 import { inr, short } from "@/lib/ppf";
 import styles from "./salary3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
+import shell from "@/components/three/shell3d.module.css";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rise = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -212,6 +214,7 @@ export default function Salary3D() {
             </div>
 
             <p className={styles.tip}><i aria-hidden>↕</i> Or grab the orange tower and pull it up or down.</p>
+            <ResetButton onReset={sal.reset} dirty={sal.dirty} className={shell.reset} />
           </form>
 
           <section className={styles.screen} aria-label="Result">

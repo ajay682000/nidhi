@@ -7,11 +7,12 @@ import styles from "./sip.module.css";
 import { inr, short } from "@/lib/ppf";
 import type { SipInputs } from "@/lib/sip";
 import { AMOUNTS, RETURNS, useSip } from "./useSip";
+import ResetButton from "@/components/theme/ResetButton";
 
 const W = 600, H = 240;
 
 export default function SipCalculator() {
-  const { s, set: put, res, level } = useSip();
+  const { s, set: put, reset, dirty, res, level } = useSip();
   const [picked, setPicked] = useState<number | null>(null);
   const set = (patch: Partial<SipInputs>) => { put(patch); setPicked(null); };
 
@@ -109,6 +110,7 @@ export default function SipCalculator() {
               </div>
             </div>
           </details>
+          <ResetButton onReset={() => { reset(); setPicked(null); }} dirty={dirty} />
         </form>
 
         <section className={styles.results} aria-live="polite">

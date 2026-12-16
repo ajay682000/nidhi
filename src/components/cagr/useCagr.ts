@@ -16,7 +16,7 @@ export const MODES: [CagrMode, string, string][] = [
 const useStore = persisted("cagr-calc-v1", CAGR_DEFAULTS);
 
 export function useCagr() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcCagr(s), [s]);
-  return { s, set, res };
+  return { s, set, reset, dirty, res };
 }

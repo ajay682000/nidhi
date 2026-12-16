@@ -10,6 +10,8 @@ import { useTheme } from "@/lib/theme";
 import { SENIOR_EXTRA, type FdRow, type Payout } from "@/lib/fd";
 import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import styles from "./fd3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
+import shell from "@/components/three/shell3d.module.css";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rise = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -237,6 +239,7 @@ export default function Fd3D() {
             )}
             <Keys id="f3-tax" label="Your income tax slab" hint="FD interest is taxed as income" value={s.tax} onChange={(v) => set({ tax: v })}
               options={SLABS.map((t) => ({ v: t, label: t === 0 ? "No tax" : `${t}%` }))} />
+            <ResetButton onReset={fd.reset} dirty={fd.dirty} className={shell.reset} />
           </form>
 
           <div className={styles.side}>

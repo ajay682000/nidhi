@@ -6,10 +6,11 @@ import { useState } from "react";
 import styles from "./gst.module.css";
 import { GST_SLABS, calcGst, inr2, type GstInputs, type GstMode, type Supply } from "@/lib/gst";
 import { fmtRate, useGst } from "./useGst";
+import ResetButton from "@/components/theme/ResetButton";
 
 
 export default function GstCalculator() {
-  const { s, set: put, res, half, slab, switchMode: swap } = useGst();
+  const { s, set: put, reset, dirty, res, half, slab, switchMode: swap } = useGst();
   const [copied, setCopied] = useState(false);
   const set = (patch: Partial<GstInputs>) => { put(patch); setCopied(false); };
   const switchMode = (mode: GstMode) => { swap(mode); setCopied(false); };
@@ -82,6 +83,7 @@ export default function GstCalculator() {
             </div>
             <p className={styles.slabNote}>{s.supply === "intra" ? "Split equally into CGST (centre) and SGST (state)." : "Charged as one IGST, collected by the centre."}</p>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.display} aria-live="polite">

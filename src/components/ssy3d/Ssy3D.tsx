@@ -8,6 +8,7 @@ import { inr, short } from "@/lib/ppf";
 import { DEPOSIT_YEARS, SSY_MAX, SSY_MIN, SSY_RATE, TERM_YEARS, type SsyFreq } from "@/lib/ssy";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./ssy3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const NOTES = [
   { t: "Who can open", d: "A parent or guardian, for a girl under 10. One account per girl, and up to two daughters per family (three with twins or triplets)." },
@@ -218,6 +219,7 @@ function Controls({ ssy }: { ssy: Ssy }) {
         </div>
       </div>
       {s.rate !== SSY_RATE && <button type="button" className={styles.reset} onClick={() => set({ rate: SSY_RATE })}>Use the current rate ({SSY_RATE}%)</button>}
+      <ResetButton onReset={ssy.reset} dirty={ssy.dirty} className={shell.reset} />
     </form>
   );
 }

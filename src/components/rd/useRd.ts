@@ -22,7 +22,7 @@ export const tenureText = (n: number) => {
 const useStore = persisted("rd-calc-v1", RD_DEFAULTS);
 
 export function useRd() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const today = useToday();
   const loaded = useHydrated();
   const setMonths = (v: number) => { const n = Math.round(v); if (n >= MIN_MONTHS && n <= MAX_MONTHS) set({ months: n }); };
@@ -41,5 +41,5 @@ export function useRd() {
 
   const { res, interest } = view;
   const depPct = res.mat ? (res.inv / res.mat) * 100 : 100;
-  return { s, set, setMonths, today, loaded, start, view, res, interest, depPct };
+  return { s, set, reset, dirty, setMonths, today, loaded, start, view, res, interest, depPct };
 }

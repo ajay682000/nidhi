@@ -15,7 +15,7 @@ export const AGES: { v: Age; label: string }[] = [
 const useStore = persisted("tax-calc-v1", TAX_DEFAULTS);
 
 export function useTax() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const view = useMemo(() => {
     const nw = calcTax(s, "new"), old = calcTax(s, "old");
     return {
@@ -24,5 +24,5 @@ export function useTax() {
     };
   }, [s]);
   const oldDedNow = s.hra + Math.min(s.c80, LIMITS.c80) + Math.min(s.d80, LIMITS.d80) + Math.min(s.nps1b, LIMITS.nps1b) + Math.min(s.homeInt, LIMITS.homeInt) + s.otherDed;
-  return { s, set, view, oldDedNow };
+  return { s, set, reset, dirty, view, oldDedNow };
 }

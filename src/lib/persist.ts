@@ -5,7 +5,7 @@
 // calculator and the 3D one always show the same numbers, even when both are mounted.
 // The server (and the first client render) sees the defaults; saved values follow.
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 export function persisted<T extends object>(key: string, defaults: T) {
   let state = defaults;
@@ -31,10 +31,18 @@ export function persisted<T extends object>(key: string, defaults: T) {
     subs.forEach((f) => f());
   };
   const set = (patch: Partial<T>) => write({ ...snapshot(), ...patch });
+  // back to the defaults, and forget the saved copy so future default changes apply
+  const reset = () => {
+    loaded = true;
+    state = defaults;
+    try { localStorage.removeItem(key); } catch {}
+    subs.forEach((f) => f());
+  };
 
   return function usePersisted() {
     const s = useSyncExternalStore(subscribe, snapshot, () => defaults);
-    return [s, set] as const;
+    const dirty = useIsDirty(s, defaults);
+    return [s, set, reset, dirty] as const;
   };
 }
 
@@ -50,3 +58,8 @@ const getToday = () => {
 export const useToday = () => useSyncExternalStore(never, getToday, () => FALLBACK_TODAY);
 /** False while hydrating, so text that depends on today's date renders only on the client. */
 export const useHydrated = () => useSyncExternalStore(never, () => true, () => false);
+
+/** True when the inputs differ from their defaults, so a Reset button has something to do. */
+export function useIsDirty<T>(s: T, defaults: T) {
+  return useMemo(() => s !== defaults && JSON.stringify(s) !== JSON.stringify(defaults), [s, defaults]);
+}

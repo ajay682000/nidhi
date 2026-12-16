@@ -8,6 +8,7 @@ import { fmtDate, inr, iso, short } from "@/lib/ppf";
 import { GRATUITY_CAP, type EmpType, type Reason } from "@/lib/gratuity";
 import shell from "@/components/three/shell3d.module.css";
 import styles from "./gratuity3d.module.css";
+import ResetButton from "@/components/theme/ResetButton";
 
 const SPAN = 35 * 12; // the service ruler runs 35 years
 const NOTES = [
@@ -223,6 +224,7 @@ function Controls({ g }: { g: G }) {
         <input type="checkbox" checked={s.govt} onChange={(e) => set({ govt: e.target.checked })} />
         <i aria-hidden /> Government employee <span className={shell.hint}>fully tax-free</span>
       </label>
+      <ResetButton onReset={g.reset} dirty={g.dirty} className={shell.reset} />
     </form>
   );
 }

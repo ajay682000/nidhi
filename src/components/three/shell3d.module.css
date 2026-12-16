@@ -204,3 +204,15 @@
   .fx, .cue i::after { animation: none; }
   .note, .seg > span, .switch i::after { transition: none; }
 }
+
+/* reset: a quiet glass pill (see ResetButton) */
+.reset {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 650; color: var(--mute); background: transparent; box-shadow: inset 0 0 0 1px var(--rule);
+  transition: color 0.2s ease, background 0.2s ease, transform 0.15s var(--nd-spring), opacity 0.2s ease;
+}
+.reset svg { transition: transform 0.45s var(--nd-spring); }
+.reset:hover:not(:disabled) { color: var(--ink); background: var(--solid); }
+.reset:hover:not(:disabled) svg { transform: rotate(-120deg); }
+.reset:active:not(:disabled) { transform: scale(0.96); }
+.reset:disabled { opacity: 0.45; cursor: default; }

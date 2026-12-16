@@ -5,9 +5,10 @@ import { BackBrand } from "@/components/brand/Logo";
 import styles from "./salary.module.css";
 import { inr, short } from "@/lib/ppf";
 import { PCTS, signed, signedInr, useSalary } from "./useSalary";
+import ResetButton from "@/components/theme/ResetButton";
 
 export default function SalaryHikeCalculator() {
-  const { s, set, res, per, switchMode, switchPeriod, down } = useSalary();
+  const { s, set, reset, dirty, res, per, switchMode, switchPeriod, down } = useSalary();
 
   const top = Math.max(res.cur, res.next) || 1;
 
@@ -90,6 +91,7 @@ export default function SalaryHikeCalculator() {
               <span>%</span>
             </div>
           </div>
+          <ResetButton onReset={reset} dirty={dirty} />
         </form>
 
         <section className={styles.res} aria-live="polite">

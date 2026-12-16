@@ -11,7 +11,7 @@ export const fmtRate = (r: number) => (Number.isInteger(r) ? String(r) : String(
 const useStore = persisted("gst-calc-v1", GST_DEFAULTS);
 
 export function useGst() {
-  const [s, set] = useStore();
+  const [s, set, reset, dirty] = useStore();
   const res = useMemo(() => calcGst(s), [s]);
   const half = fmtRate(s.rate / 2);
   const slab = GST_SLABS.find((x) => x.rate === s.rate);
@@ -20,5 +20,5 @@ export function useGst() {
     if (mode === s.mode) return;
     set({ mode, amt: Math.round((mode === "remove" ? res.total : res.base) * 100) / 100 });
   };
-  return { s, set, res, half, slab, switchMode };
+  return { s, set, reset, dirty, res, half, slab, switchMode };
 }
