@@ -1,0 +1,112 @@
+/* Income tax, 3D theme: slabs as a staircase your income climbs, and a brass balance that
+   weighs the two regimes. Ink navy and brass, DM Serif Display + Public Sans. Base from shell3d. */
+
+.root {
+  --accent: #b45309;
+  --accent-ink: #92400e;
+  --glow: 180, 83, 9;
+  --navy: #1e3a8a;
+  --brass: #d4a017;
+  --fx: linear-gradient(100deg, #1e3a8a 0%, #b45309 45%, #d97706 70%, #1e3a8a 100%);
+  font-family: var(--font-publicsans), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #fbbf24;
+    --accent-ink: #fcd34d;
+    --navy: #93c5fd;
+    --fx: linear-gradient(100deg, #bfdbfe 0%, #fde68a 45%, #fbbf24 70%, #bfdbfe 100%);
+    --on-ink: #1c1206;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big, .panTax) { font-family: var(--font-dmserif), serif; font-weight: 400; letter-spacing: -0.01em !important; }
+
+/* ---------- the staircase ---------- */
+.pin { --inc: 0; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; overflow: hidden; }
+.scene .stairs { position: absolute; right: 4vw; bottom: 18vh; width: min(54vw, 780px); height: 46vh; transform: rotateX(-14deg) rotateY(-30deg); }
+.stairs { position: relative; transform-style: preserve-3d; }
+.slab {
+  --f: clamp(0, calc((var(--inc) - var(--a)) / var(--w)), 1);
+  --D: 70px;
+  position: absolute; bottom: 0; left: calc(var(--a) * 100%); width: calc(var(--w) * 100%); height: calc(var(--r) * 100%);
+  transform-style: preserve-3d; background: rgba(30, 58, 138, 0.18); border: 1px solid rgba(30, 58, 138, 0.35); border-bottom: 0;
+}
+@media (prefers-color-scheme: dark) { .slab { background: rgba(147, 197, 253, 0.1); border-color: rgba(147, 197, 253, 0.28); } }
+.slab::before {
+  content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--D); transform-origin: bottom; transform: rotateX(90deg);
+  background: linear-gradient(90deg, rgba(var(--glow), 0.9) calc(var(--f) * 100%), rgba(147, 197, 253, 0.16) 0);
+}
+.slab i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f) * 100%); background: linear-gradient(180deg, #fcd34d, var(--accent) 55%, #78350f); }
+.slab b { position: absolute; left: 6px; bottom: calc(100% + 6px); font-size: 14px; font-weight: 750; color: var(--ink); white-space: nowrap; }
+.slab small { position: absolute; left: 0; right: 0; top: calc(100% + 8px); font-size: 11px; line-height: 1.35; color: var(--mute); text-align: center; white-space: nowrap; }
+.marker {
+  position: absolute; left: calc(var(--inc) * 100%); bottom: 0; height: 115%; width: 3px; margin-left: -1.5px; border-radius: 2px;
+  background: var(--ink); transform: translateZ(40px); box-shadow: 0 0 18px rgba(var(--glow), 0.7);
+}
+.marker::before { content: ""; position: absolute; top: -7px; left: -5px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); }
+
+.stairBox { position: relative; height: 250px; margin: 40px 0 70px; perspective: 1000px; }
+.stairBox .stairs { height: 100%; transform: rotateX(-10deg) rotateY(-12deg); }
+.slabTop { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.slabTop > div { min-width: 260px; }
+.slabSum { margin: 0; font-size: 14px; color: var(--mute); }
+.slabSum b { color: var(--ink); }
+
+/* ---------- desk ---------- */
+.ded { border: 1px solid var(--rule); border-radius: 16px; padding: 0 14px; background: var(--well); }
+.ded[open] { padding-bottom: 14px; }
+.ded > summary { cursor: pointer; padding: 14px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+.ded > summary span { color: var(--accent-ink); }
+.ded > .field, .ded > div { margin-top: 10px; }
+
+/* the balance */
+.scale { --tilt: 0deg; position: relative; height: 230px; margin: 22px 0 6px; perspective: 800px; }
+.post { position: absolute; left: 50%; bottom: 0; width: 10px; height: 150px; margin-left: -5px; border-radius: 5px; background: linear-gradient(90deg, #a16207, var(--brass), #78350f); }
+.post::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 120px; height: 16px; translate: -50% 0; border-radius: 50%; background: radial-gradient(ellipse, var(--brass), #78350f); }
+.beam {
+  position: absolute; left: 8%; right: 8%; top: 70px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #fde68a, var(--brass), #78350f);
+  transform: rotate(var(--tilt)); transition: transform 0.7s var(--nd-spring);
+}
+.beam::before { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; translate: -50% -50%; border-radius: 50%; background: var(--brass); box-shadow: inset 0 -3px 0 #78350f; }
+.end { position: absolute; top: 4px; width: 0; }
+.end[data-side="l"] { left: 4%; }
+.end[data-side="r"] { right: 4%; }
+.pan {
+  position: absolute; top: 0; left: 0; width: 150px; translate: -50% 0; display: grid; justify-items: center; text-align: center;
+  transform: rotate(calc(-1 * var(--tilt))); transform-origin: top center; transition: transform 0.7s var(--nd-spring);
+}
+.pan::before { content: ""; width: 2px; height: 40px; background: linear-gradient(var(--mute), var(--brass)); }
+.dish { --m: 0.5; position: relative; width: 120px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #fde68a, var(--brass) 60%, #78350f); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.6); }
+.dish i {
+  position: absolute; bottom: 9px; left: 50%; width: 34px; height: calc(var(--m) * 34px); translate: -50% 0; border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #93c5fd, var(--navy)); transition: height 0.5s var(--nd-spring);
+}
+.dish i:nth-child(1) { translate: -140% 0; height: calc(var(--m) * 24px); }
+.dish i:nth-child(3) { translate: 40% 0; height: calc(var(--m) * 28px); }
+.pan[data-win] .dish i { background: linear-gradient(180deg, #86efac, #15803d); }
+.panName { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--mute); }
+.panName em { color: var(--good); font-style: normal; }
+.panTax { margin: 0; font-size: 26px; line-height: 1.1; color: var(--ink); }
+.panSub { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
+
+.bdGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.bdGrid caption { text-align: left; font-weight: 750; padding: 0 0 8px; }
+
+@media (max-width: 899px) {
+  .scene .stairs { width: 80vw; height: 28vh; right: 10vw; bottom: auto; top: 18vh; transform: rotateX(-12deg) rotateY(-20deg); }
+  .bdGrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .slab { --D: 30px; }
+  .slab b { font-size: 11px; left: 2px; }
+  .slab small { display: none; }
+  .stairBox { height: 180px; margin: 30px 0 30px; }
+  .pan { width: 120px; }
+  .dish { width: 96px; }
+  .panTax { font-size: 20px; }
+  .beam { left: 14%; right: 14%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam, .pan, .dish i { transition: none; }
+}

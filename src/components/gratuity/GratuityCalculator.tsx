@@ -2,52 +2,13 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./gratuity.module.css";
-import { fmtDate, inr, iso, parseDate, short } from "@/lib/ppf";
-import {
-  GRATUITY_CAP, GRATUITY_DEFAULTS, calcGratuity,
-  type EmpType, type GratuityInputs, type Reason,
-} from "@/lib/gratuity";
-
-const KEY = "gratuity-calc-v1";
-const FALLBACK_TODAY = new Date(2026, 0, 1); // replaced by the real date after hydration
-const MILESTONES = [5, 10, 15, 20, 25, 30];
-
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+import { fmtDate, inr, iso, short } from "@/lib/ppf";
+import { plural, useGratuity } from "./useGratuity";
+import { GRATUITY_CAP, type EmpType, type Reason } from "@/lib/gratuity";
 
 export default function GratuityCalculator() {
-  const [s, setS] = useState<GratuityInputs>(GRATUITY_DEFAULTS);
-  const [today, setToday] = useState<Date>(FALLBACK_TODAY);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...GRATUITY_DEFAULTS, ...v });
-    } catch {}
-    setToday(new Date(t.getFullYear(), t.getMonth(), t.getDate()));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<GratuityInputs>) => setS((p) => ({ ...p, ...patch }));
-  const join = parseDate(s.join) || today;
-  const leave = parseDate(s.leave) || today;
-
-  const view = useMemo(() => {
-    const bad = leave <= join;
-    const res = calcGratuity(s, join, leave);
-    // what it grows to at the same pay, for permanent staff leaving normally
-    const perYear = (res.wages * (s.covered || s.type === "fixed" ? 15 / 26 : 15 / 30));
-    const miles = MILESTONES.map((y) => ({ y, amt: Math.min(GRATUITY_CAP, perYear * y), capped: perYear * y > GRATUITY_CAP }));
-    return { res, bad, perYear, miles };
-  }, [s, join, leave]);
+  const { s, set, today, loaded, join, leave, view } = useGratuity();
   const { res } = view;
   const svc = res.service;
   const topMile = Math.max(1, ...view.miles.map((m) => m.amt));

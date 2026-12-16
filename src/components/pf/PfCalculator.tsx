@@ -2,33 +2,16 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./pf.module.css";
 import { inr, short } from "@/lib/ppf";
-import { CEILINGS, PF_DEFAULTS, TAX_FREE_CONTRIB, calcPf, type PfBase, type PfInputs } from "@/lib/pf";
-
-const KEY = "pf-calc-v1";
+import { CEILINGS, TAX_FREE_CONTRIB, type PfBase, type PfInputs } from "@/lib/pf";
+import { usePf } from "./usePf";
 
 export default function PfCalculator() {
-  const [s, setS] = useState<PfInputs>(PF_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
+  const { s, set: put, res } = usePf();
   const [picked, setPicked] = useState<number | null>(null);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...PF_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<PfInputs>) => { setS((p) => ({ ...p, ...patch })); setPicked(null); };
-  const res = useMemo(() => calcPf(s), [s]);
+  const set = (patch: Partial<PfInputs>) => { put(patch); setPicked(null); };
   const f = res.first;
   const monthlyIn = f.you + f.vpf + f.employer;
   const years = res.rows.length;

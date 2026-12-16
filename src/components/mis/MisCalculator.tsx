@@ -2,45 +2,15 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import styles from "./mis.module.css";
 import { inr, short } from "@/lib/ppf";
-import { fmtMonth, monthIso, parseMonth } from "@/lib/emi";
-import {
-  MIS_DEFAULTS, MIS_LIMIT, MIS_MIN, MIS_MONTHS, MIS_RATE, SLABS, calcMis,
-  type MisHolder, type MisInputs,
-} from "@/lib/mis";
-
-const KEY = "mis-calc-v1";
-const FALLBACK_MONTH = new Date(2026, 0, 1); // replaced by the real month after hydration
-const PRESETS = [100000, 300000, 500000, 900000, 1500000];
-const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+import { fmtMonth, monthIso } from "@/lib/emi";
+import { MIS_LIMIT, MIS_MIN, MIS_RATE, SLABS, type MisHolder } from "@/lib/mis";
+import { PRESETS, addMonths, useMis } from "./useMis";
 
 export default function MisCalculator() {
-  const [s, setS] = useState<MisInputs>(MIS_DEFAULTS);
-  const [thisMonth, setThisMonth] = useState<Date>(FALLBACK_MONTH);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...MIS_DEFAULTS, ...v });
-    } catch {}
-    setThisMonth(new Date(t.getFullYear(), t.getMonth(), 1));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<MisInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcMis(s), [s]);
-  const start = parseMonth(s.start) || thisMonth;
-  const first = addMonths(start, 1);
-  const maturity = addMonths(start, MIS_MONTHS);
+  const { s, set, res, loaded, thisMonth, start, first, maturity } = useMis();
 
   const years = useMemo(() => {
     const out: { label: string; months: Date[] }[] = [];

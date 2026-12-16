@@ -2,43 +2,14 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./nsc.module.css";
-import { fmtDate, inr, iso, parseDate, short } from "@/lib/ppf";
-import { addMonths } from "@/lib/fd";
-import { LIMIT_80C, NSC_DEFAULTS, NSC_MIN, NSC_RATE, NSC_TERM, calcNsc, type NscInputs } from "@/lib/nsc";
-
-const KEY = "nsc-calc-v1";
-const FALLBACK_TODAY = new Date(2026, 0, 1); // replaced by the real date after hydration
-const PRESETS = [10000, 50000, 100000, 150000, 500000];
-const SLABS = [0, 5, 10, 15, 20, 25, 30];
+import { fmtDate, inr, iso, short } from "@/lib/ppf";
+import { LIMIT_80C, NSC_MIN, NSC_RATE, NSC_TERM } from "@/lib/nsc";
+import { PRESETS, SLABS, useNsc } from "./useNsc";
 
 export default function NscCalculator() {
-  const [s, setS] = useState<NscInputs>(NSC_DEFAULTS);
-  const [today, setToday] = useState<Date>(FALLBACK_TODAY);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...NSC_DEFAULTS, ...v });
-    } catch {}
-    setToday(new Date(t.getFullYear(), t.getMonth(), t.getDate()));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<NscInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcNsc(s), [s]);
-  const bought = parseDate(s.purchase) || today;
-  const matures = addMonths(bought, NSC_TERM * 12);
+  const { s, set, res, today, loaded, bought, matures, better } = useNsc();
   const top = res.maturity || 1;
-  const better = res.oldRegime.net >= res.newRegime.net ? "old" : "new";
 
   return (
     <div className={styles.root}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Public_Sans } from "next/font/google";
 import TaxCalculator from "@/components/tax/TaxCalculator";
+import Tax3D from "@/components/tax3d/Tax3D";
 
 const dmSerif = DM_Serif_Display({ variable: "--font-dmserif", subsets: ["latin"], weight: "400" });
 const publicSans = Public_Sans({ variable: "--font-publicsans", subsets: ["latin"] });
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export default function IncomeTaxPage() {
   return (
     <main className={`${dmSerif.variable} ${publicSans.variable} flex flex-1 flex-col`}>
+      {/* The 3D theme gets its own UI; Minimal and Modern share the calculator below. */}
+      <div className="nd-3d-only flex flex-1 flex-col"><Tax3D /></div>
       <TaxCalculator />
     </main>
   );

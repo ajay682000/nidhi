@@ -2,52 +2,14 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./salary.module.css";
 import { inr, short } from "@/lib/ppf";
-import { HIKE_DEFAULTS, calcHike, type HikeInputs, type HikeMode, type Period } from "@/lib/salary";
-
-const KEY = "salary-hike-v1";
-const PCTS = [5, 8, 10, 15, 20, 30];
-
-const signed = (n: number, digits = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(digits) + "%";
-const signedInr = (n: number) => (n < 0 ? "−" : "+") + inr(Math.abs(n));
+import { PCTS, signed, signedInr, useSalary } from "./useSalary";
 
 export default function SalaryHikeCalculator() {
-  const [s, setS] = useState<HikeInputs>(HIKE_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...HIKE_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<HikeInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcHike(s), [s]);
-  const per = s.period === "y" ? "a year" : "a month";
-
-  // keep the other mode's field in step so switching shows the same scenario
-  const switchMode = (mode: HikeMode) => {
-    if (mode === s.mode) return;
-    if (mode === "amt") set({ mode, next: Math.round(res.next) });
-    else set({ mode, pct: Math.round(res.pct * 100) / 100 });
-  };
-  const switchPeriod = (period: Period) => {
-    if (period === s.period) return;
-    const f = period === "m" ? 1 / 12 : 12;
-    set({ period, cur: Math.round(s.cur * f), next: Math.round(s.next * f) });
-  };
+  const { s, set, res, per, switchMode, switchPeriod, down } = useSalary();
 
   const top = Math.max(res.cur, res.next) || 1;
-  const down = res.inc < 0;
 
   return (
     <div className={styles.root}>

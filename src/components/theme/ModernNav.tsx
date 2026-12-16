@@ -8,7 +8,7 @@ import { CATS, TOOLS, type Tool } from "@/lib/tools";
 import ThemeSwitch from "./ThemeSwitch";
 import styles from "./theme.module.css";
 
-/** Floating glass navigation for the Modern theme: brand, where you are, every calculator, theme switch. */
+/** Floating glass navigation for the Modern and 3D themes: brand, where you are, every calculator, theme switch. */
 export default function ModernNav({ tool }: { tool?: Tool }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -49,7 +49,7 @@ export default function ModernNav({ tool }: { tool?: Tool }) {
   }, [q]);
 
   return (
-    <div className={`${styles.navWrap} nd-modern-only`} data-scrolled={scrolled || open || undefined}>
+    <div className={`${styles.navWrap} nd-fancy`} data-scrolled={scrolled || open || undefined}>
       <nav className={styles.nav} aria-label="Main">
         <Link href="/" className={styles.navBrand} aria-label="Nidhi home">
           <LogoMark size={26} filled />

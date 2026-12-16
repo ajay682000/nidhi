@@ -4,6 +4,7 @@ import ThemeFrame from "@/components/theme/ThemeFrame";
 import { DEFAULT_THEME, THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 import "./modern.css";
+import "./three-d.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const caslon = Libre_Caslon_Text({ variable: "--font-caslon", subsets: ["latin"], weight: "400" });

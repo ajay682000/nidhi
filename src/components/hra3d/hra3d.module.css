@@ -1,0 +1,130 @@
+/* HRA, 3D theme: a clay house that fills with the tax-free share, and three limit pillars
+   with a lid resting on the lowest. Terracotta and sage, Young Serif + Nunito. Base from shell3d. */
+
+.root {
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --glow: 234, 88, 12;
+  --clay: #e07a4f;
+  --sage: #4d7c5a;
+  --sage2: #86b293;
+  --fx: linear-gradient(100deg, #9a3412 0%, #e07a4f 40%, #4d7c5a 80%, #9a3412 100%);
+  font-family: var(--font-nunito), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #fb923c;
+    --accent-ink: #fdba74;
+    --sage: #86b293;
+    --fx: linear-gradient(100deg, #fdba74 0%, #fed7aa 40%, #a7d3b2 80%, #fdba74 100%);
+    --on-ink: #3a1405;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-youngserif), serif; font-weight: 400; letter-spacing: -0.01em !important; }
+
+/* ---------- hero: the house ---------- */
+.pin { --y: 0; --f: 0; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 1000px; pointer-events: none; overflow: hidden; }
+.house {
+  --S: min(34vh, 24vw);
+  position: absolute; left: 70%; top: 54%; width: var(--S); height: var(--S); margin: calc(var(--S) / -2) 0 0 calc(var(--S) / -2);
+  transform-style: preserve-3d; transform: rotateX(-16deg) rotateY(calc(-28deg + var(--y) * 70deg));
+}
+.house::after {
+  content: ""; position: absolute; left: -40%; top: 100%; width: 180%; height: 180%; margin-top: -90%; transform: rotateX(90deg);
+  background: radial-gradient(closest-side, rgba(var(--glow), 0.28), transparent); pointer-events: none;
+}
+.wall { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #fbe8dc, #f1cdb6); box-shadow: inset 0 0 0 2px rgba(154, 52, 18, 0.25); backface-visibility: hidden; }
+@media (prefers-color-scheme: dark) { .wall { background: linear-gradient(180deg, #4a2f24, #3a241b); box-shadow: inset 0 0 0 2px rgba(253, 186, 116, 0.2); } }
+.wall[data-f="front"] { transform: translateZ(calc(var(--S) / 2)); }
+.wall[data-f="back"] { transform: rotateY(180deg) translateZ(calc(var(--S) / 2)); }
+.wall[data-f="left"] { transform: rotateY(-90deg) translateZ(calc(var(--S) / 2)); filter: brightness(0.88); }
+.wall[data-f="right"] { transform: rotateY(90deg) translateZ(calc(var(--S) / 2)); filter: brightness(0.92); }
+.wall i {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--f) * 100%);
+  background: linear-gradient(180deg, var(--sage2), var(--sage)); box-shadow: 0 -2px 0 #c4e3cc;
+}
+.door { position: absolute; left: 50%; bottom: 0; width: 24%; height: 44%; translate: -50% 0; border-radius: 6px 6px 0 0; background: #7c2d12; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15); }
+.win { position: absolute; left: 50%; top: 26%; width: 34%; height: 28%; translate: -50% 0; border-radius: 4px; background: rgba(186, 230, 253, 0.7); box-shadow: inset 0 0 0 3px #7c2d12; }
+.roof {
+  position: absolute; left: -6%; width: 112%; bottom: 100%; height: calc(var(--S) * 0.64); transform-origin: bottom;
+  background: repeating-linear-gradient(0deg, #b4441c 0 12px, #9a3412 12px 14px); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+.roof[data-f="a"] { transform: translateY(calc(var(--S) * 0.02)) translateZ(calc(var(--S) * 0.56)) rotateX(55deg); }
+.roof[data-f="b"] { transform: translateY(calc(var(--S) * 0.02)) translateZ(calc(var(--S) * -0.56)) rotateX(-55deg); }
+.gable {
+  position: absolute; left: 0; width: 100%; bottom: 100%; height: calc(var(--S) * 0.36); clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: #f1cdb6;
+}
+@media (prefers-color-scheme: dark) { .gable { background: #4a2f24; } }
+.gable[data-f="front"] { transform: translateZ(calc(var(--S) / 2)); }
+.gable[data-f="back"] { transform: translateZ(calc(var(--S) / -2)); }
+.tag {
+  position: absolute; left: 70%; top: calc(54% + min(34vh, 24vw) * 0.72); translate: -50% 0; margin: 0; padding: 8px 18px; border-radius: 99px;
+  background: var(--solid); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: 15px; color: var(--mute); white-space: nowrap; opacity: var(--done);
+}
+.tag b { color: var(--sage); font-size: 18px; }
+
+/* ---------- desk ---------- */
+.two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; align-items: end; }
+.select {
+  width: 100%; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--well);
+  color: var(--ink); font: inherit; font-size: 16px; font-weight: 650;
+}
+.select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.meter { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+.bricks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; flex: 1; perspective: 400px; }
+.bricks i { height: 26px; border-radius: 4px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transform: rotateX(20deg); transition: background 0.3s, transform 0.4s var(--nd-spring); }
+.bricks i[data-on] { background: linear-gradient(180deg, var(--sage2), var(--sage)); transform: rotateX(20deg) translateY(-3px); box-shadow: 0 4px 0 #2f5139; }
+.meter b { font-size: 14px; color: var(--sage); white-space: nowrap; }
+
+/* ---------- pillars ---------- */
+.limits { max-width: 920px; margin: 0 auto; }
+.pillars {
+  --lid: 0.5;
+  position: relative; height: min(52vh, 420px); margin: 80px 0 90px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8%; padding: 0 8%;
+  transform-style: preserve-3d; transform: perspective(1000px) rotateX(-10deg) rotateY(-18deg);
+}
+.pillarWrap { --h: 0.5; --c: #b8a597; --c2: #7c6a5e; --c3: #e7ddd4; position: relative; transform-style: preserve-3d; }
+.pillarWrap[data-k="rent"] { --c: var(--clay); --c2: #9a3412; --c3: #fed7aa; }
+.pillarWrap[data-on] { --c: var(--sage); --c2: #2f5139; --c3: #c4e3cc; }
+.pillar {
+  --D: 56px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 100%); transform-style: preserve-3d;
+  background: linear-gradient(180deg, var(--c), var(--c2)); transition: height 0.35s var(--nd-spring);
+}
+.pillar::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--D); transform-origin: bottom; transform: rotateX(90deg); background: var(--c3); }
+.pillar::after { content: ""; position: absolute; left: 100%; top: 0; width: var(--D); height: 100%; transform-origin: left; transform: rotateY(90deg); background: var(--c2); filter: brightness(0.8); }
+.pillar i { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 26px, rgba(0, 0, 0, 0.12) 26px 28px); }
+.grip, .cap {
+  position: absolute; left: 50%; bottom: calc(var(--h) * 100% + 14px); translate: -50% 0; margin: 0; transform: translateZ(30px); transition: bottom 0.35s var(--nd-spring);
+}
+.grip b, .cap b { font-size: 17px; color: var(--ink); white-space: nowrap; }
+.grip { padding: 8px 14px; border-radius: 14px; border: 2px solid var(--c); background: var(--solid); cursor: ns-resize; touch-action: none; box-shadow: 0 10px 26px rgba(var(--glow), 0.3); }
+.grip::before { content: "⇕ "; color: var(--c); }
+.grip:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+.pName { position: absolute; left: -10%; right: -10%; top: 100%; margin: 12px 0 0; text-align: center; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--mute); }
+.pillarWrap[data-on] .pName { color: var(--sage); }
+.lid {
+  position: absolute; left: 2%; right: 2%; bottom: calc(var(--lid) * 100%); height: 10px; border-radius: 3px; transform-style: preserve-3d;
+  background: linear-gradient(180deg, #fde68a, #b45309); transform: translateZ(28px); transition: bottom 0.5s var(--nd-spring); box-shadow: 0 14px 22px -10px rgba(0, 0, 0, 0.5);
+}
+.lid b { position: absolute; left: 0; bottom: 14px; font-size: 13px; font-weight: 800; color: var(--accent-ink); white-space: nowrap; }
+.rentNow { text-align: center; color: var(--mute); margin: 0; }
+.rentNow b { color: var(--ink); }
+
+@media (max-width: 899px) {
+  .house { left: 50%; top: 36%; --S: min(22vh, 42vw); }
+  .tag { left: 50%; top: calc(36% + min(22vh, 42vw) * 0.7); }
+}
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .pillars { gap: 6%; padding: 0 4%; transform: perspective(800px) rotateX(-8deg) rotateY(-10deg); height: 46vh; }
+  .pillar { --D: 24px; }
+  .grip b, .cap b { font-size: 13px; }
+  .grip { padding: 6px 8px; }
+  .pName { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar, .grip, .cap, .lid, .bricks i { transition: none; }
+}

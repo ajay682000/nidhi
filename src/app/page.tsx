@@ -1,16 +1,18 @@
 import { LogoMark } from "@/components/brand/Logo";
 import Link from "next/link";
 import HomeTools from "@/components/home/HomeTools";
+import Home3D from "@/components/home3d/Home3D";
 import ModernHome from "@/components/modern-home/ModernHome";
 import ThemeSwitch from "@/components/theme/ThemeSwitch";
 import { TOOLS } from "@/lib/tools";
 import styles from "@/components/home/home.module.css";
 
-// Both themes are rendered; the theme on <html> decides which one shows, so there is no flash.
+// All three themes are rendered; the theme on <html> decides which one shows, so there is no flash.
 export default function Home() {
   return (
     <>
       <div className="nd-modern-only flex flex-1 flex-col"><ModernHome /></div>
+      <div className="nd-3d-only flex flex-1 flex-col"><Home3D /></div>
       <div className="nd-minimal-only flex flex-1 flex-col"><MinimalHome /></div>
     </>
   );

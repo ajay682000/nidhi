@@ -2,80 +2,13 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
 import styles from "./fd.module.css";
-import { fmtDate, inr, iso, parseDate, short } from "@/lib/ppf";
-import {
-  FD_DEFAULTS, SENIOR_EXTRA, TDS_LIMIT, calcFd, daysBetween, fdEnd,
-  type Comp, type FdInputs, type Payout,
-} from "@/lib/fd";
-
-const KEY = "fd-calc-v1";
-const FALLBACK_TODAY = new Date(2026, 0, 1); // replaced by the real date after hydration
-const AMOUNTS = [50000, 100000, 500000, 1000000];
-const TENURES: { label: string; y: number; m: number; d: number }[] = [
-  { label: "6 months", y: 0, m: 6, d: 0 },
-  { label: "1 year", y: 1, m: 0, d: 0 },
-  { label: "3 years", y: 3, m: 0, d: 0 },
-  { label: "5 years", y: 5, m: 0, d: 0 },
-  { label: "10 years", y: 10, m: 0, d: 0 },
-];
-const PAYOUTS: { v: Payout; label: string }[] = [
-  { v: "cum", label: "At maturity" },
-  { v: "m", label: "Monthly" },
-  { v: "q", label: "Quarterly" },
-  { v: "h", label: "Half-yearly" },
-  { v: "y", label: "Yearly" },
-];
-const COMPS: { v: Comp; label: string }[] = [
-  { v: 4, label: "Quarterly" },
-  { v: 12, label: "Monthly" },
-  { v: 2, label: "Half-yearly" },
-  { v: 1, label: "Yearly" },
-];
-const SLABS = [0, 5, 10, 15, 20, 30];
-const PAY_WORD: Record<Exclude<Payout, "cum">, string> = { m: "month", q: "quarter", h: "half-year", y: "year" };
+import { fmtDate, inr, iso, short } from "@/lib/ppf";
+import { SENIOR_EXTRA, type Comp, type Payout } from "@/lib/fd";
+import { AMOUNTS, COMPS, PAYOUTS, PAY_WORD, SLABS, TENURES, useFd } from "./useFd";
 
 export default function FdCalculator() {
-  const [s, setS] = useState<FdInputs>(FD_DEFAULTS);
-  const [today, setToday] = useState<Date>(FALLBACK_TODAY);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const t = new Date();
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...FD_DEFAULTS, ...v });
-    } catch {}
-    setToday(new Date(t.getFullYear(), t.getMonth(), t.getDate()));
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<FdInputs>) => setS((p) => ({ ...p, ...patch }));
-  const start = parseDate(s.start) || today;
-
-  const view = useMemo(() => {
-    const days = daysBetween(start, fdEnd(start, s));
-    let err = "";
-    if (s.amt <= 0) err = "Enter the amount you want to deposit.";
-    else if (days < 7) err = "An FD has to run for at least 7 days.";
-    else if (days > 3653) err = "Most banks cap FDs at 10 years. The figures below go past that.";
-    const res = calcFd(s, start);
-    const limit = s.senior ? TDS_LIMIT.senior : TDS_LIMIT.normal;
-    const tdsRows = res.rows.filter((o) => o.interest > limit).map((o) => o.label);
-    const afterTax = res.interest * (1 - s.tax / 100);
-    return { res, err, tdsRows, limit, afterTax };
-  }, [s, start]);
-
-  const { res } = view;
-  const cum = s.payout === "cum";
-  const pPct = s.amt + res.interest > 0 ? (s.amt / (s.amt + res.interest)) * 100 : 100;
-  const tenureMatch = (t: (typeof TENURES)[number]) => +s.y === t.y && +s.m === t.m && +s.d === t.d;
+  const { s, set, today, loaded, view, res, cum, pPct, tenureMatch } = useFd();
 
   return (
     <div className={styles.root}>
@@ -230,7 +163,7 @@ export default function FdCalculator() {
         <ul>
           <li><b>Rates differ by bank and tenure.</b> Use the rate your bank quotes for the exact tenure you pick. Small finance banks usually pay more than large banks.</li>
           <li><b>Compounding:</b> most banks compound quarterly. Deposits under 6 months get simple interest.</li>
-          <li><b>Monthly payout</b> is a little less than a quarter of the quarterly payout, because the bank discounts it for paying you earlier.</li>
+          <li><b>Monthly payout</b> is a little less than a third of the quarterly payout, because the bank discounts it for paying you earlier.</li>
           <li><b>Tax:</b> interest is added to your income and taxed at your slab. Banks deduct 10% TDS when a year&apos;s interest passes ₹50,000 (₹1,00,000 for senior citizens).</li>
           <li><b>Tax-saver FD:</b> a 5-year lock-in FD qualifies for Section 80C deductions under the old regime. It can&apos;t be broken early.</li>
           <li><b>Safety:</b> DICGC insures up to ₹5 lakh per depositor per bank, interest included.</li>

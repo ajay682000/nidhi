@@ -24,13 +24,24 @@ const OPTIONS: { id: Theme; label: string; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
+  {
+    id: "3d",
+    label: "3D",
+    icon: (
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+        <path d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M2.6 5.1 8 8.2l5.4-3.1M8 8.2v5.8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ];
 
-/** Segmented control that flips the whole site between the Minimal and Modern themes. */
+/** Segmented control that switches the whole site between the Minimal, Modern and 3D themes. */
 export default function ThemeSwitch({ className }: { className?: string }) {
   const theme = useTheme();
   return (
-    <div className={`${styles.switch} ${className ?? ""}`} role="radiogroup" aria-label="Site theme" data-on={theme}>
+    <div className={`${styles.switch} ${className ?? ""}`} role="radiogroup" aria-label="Site theme"
+      style={{ ["--n" as string]: OPTIONS.length, ["--at" as string]: OPTIONS.findIndex((o) => o.id === theme) }}>
       <span className={styles.thumb} aria-hidden />
       {OPTIONS.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={theme === o.id} data-id={o.id}
@@ -38,7 +49,8 @@ export default function ThemeSwitch({ className }: { className?: string }) {
           onKeyDown={(e) => {
             if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
             e.preventDefault();
-            const next: Theme = theme === "modern" ? "minimal" : "modern";
+            const at = OPTIONS.findIndex((o) => o.id === theme);
+            const next: Theme = OPTIONS[(at + (e.key === "ArrowRight" ? 1 : OPTIONS.length - 1)) % OPTIONS.length].id;
             setTheme(next);
             e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-id="${next}"]`)?.focus();
           }}

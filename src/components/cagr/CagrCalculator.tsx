@@ -2,40 +2,16 @@
 
 import Link from "next/link";
 import { BackBrand } from "@/components/brand/Logo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import styles from "./cagr.module.css";
 import { inr, short } from "@/lib/ppf";
-import { CAGR_DEFAULTS, calcCagr, fmtYears, type CagrInputs, type CagrMode } from "@/lib/cagr";
+import { fmtYears } from "@/lib/cagr";
+import { MODES, pct, useCagr } from "./useCagr";
 
-const KEY = "cagr-calc-v1";
 const W = 640, H = 240, PAD = 8;
 
-const pct = (f: number, d = 2) => `${f >= 0 ? "+" : "−"}${Math.abs(f * 100).toFixed(d)}%`;
-const MODES: [CagrMode, string, string][] = [
-  ["rate", "Find CAGR", "from start and end values"],
-  ["end", "Find final value", "from a growth rate"],
-  ["time", "Find time", "to reach a target"],
-];
-
 export default function CagrCalculator() {
-  const [s, setS] = useState<CagrInputs>(CAGR_DEFAULTS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore after hydration
-      if (v) setS({ ...CAGR_DEFAULTS, ...v });
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  }, [s, loaded]);
-
-  const set = (patch: Partial<CagrInputs>) => setS((p) => ({ ...p, ...patch }));
-  const res = useMemo(() => calcCagr(s), [s]);
+  const { s, set, res } = useCagr();
   const up = res.rate >= 0;
   const money = (v: string) => Math.max(0, +v || 0);
 
