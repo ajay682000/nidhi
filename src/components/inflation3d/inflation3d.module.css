@@ -1,0 +1,78 @@
+/* Inflation, 3D theme: a banknote that shrinks as you scroll, beside a ghost of its old size,
+   and a city of yearly prices. Rust and apricot, Lora + Inter. Base from shell3d. */
+
+.root {
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --glow: 194, 65, 12;
+  --fx: linear-gradient(100deg, #9a3412 0%, #f97316 40%, #b45309 80%, #9a3412 100%);
+  --in-base: #fdba74;
+  --in-rise: #c2410c;
+  --bill: #f4c38f;
+  --bill-ink: #6b2a0d;
+  font-family: var(--font-inter), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #fb923c;
+    --accent-ink: #fdba74;
+    --fx: linear-gradient(100deg, #fdba74 0%, #fff1e2 40%, #fb923c 80%, #fdba74 100%);
+    --on-ink: #2b1006;
+    --in-base: #7c2d12;
+    --in-rise: #fb923c;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-lora), serif; letter-spacing: -0.03em !important; }
+
+/* ---------- hero: the note ---------- */
+.pin { --y: 0; --sc: 1; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; overflow: hidden; }
+.space {
+  --W: min(46vh, 34vw);
+  position: absolute; left: 70%; top: 48%; width: var(--W); height: calc(var(--W) / 2.1);
+  margin: calc(var(--W) / -4.2) 0 0 calc(var(--W) / -2);
+  transform-style: preserve-3d; transform: rotateX(calc(28deg - var(--y) * 10deg)) rotateY(calc(-26deg + var(--y) * 22deg)) rotateZ(-4deg);
+}
+.space::after {
+  content: ""; position: absolute; left: -40%; top: 60%; width: 180%; height: 150%;
+  transform: translateZ(-80px) rotateX(90deg); background: radial-gradient(closest-side, rgba(var(--glow), 0.3), transparent);
+}
+.ghost {
+  position: absolute; inset: 0; border-radius: 12px; border: 2px dashed rgba(var(--glow), 0.55); display: grid; place-items: start end; padding: 8px 12px;
+  transform: translateZ(-2px);
+}
+.ghost b { font-size: 13px; font-weight: 700; color: var(--accent-ink); opacity: calc(1 - var(--sc)); }
+.bill {
+  position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%;
+  transform: translateZ(calc(24px + var(--y) * 20px)) scale(var(--sc));
+  filter: saturate(calc(0.6 + var(--sc) * 0.4));
+}
+.face {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 9%;
+  color: var(--bill-ink); background:
+    radial-gradient(circle at 26% 50%, rgba(255, 255, 255, 0.55) 0 14%, transparent 15%),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(107, 42, 13, 0.07) 9px 10px),
+    linear-gradient(120deg, #f8d3a6, var(--bill) 45%, #e9a865);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.35), inset 0 0 0 7px rgba(107, 42, 13, 0.25), 0 30px 50px -20px rgba(0, 0, 0, 0.5);
+}
+.face i { position: absolute; left: 12%; top: 24%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(107, 42, 13, 0.3); }
+.face b { grid-column: 1; font-family: var(--font-lora), serif; font-size: calc(var(--W) * 0.22); font-weight: 700; line-height: 1; margin-left: 6%; }
+.face em { font-style: normal; font-weight: 800; font-size: calc(var(--W) * 0.085); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.edge { position: absolute; left: 0; right: 0; top: 100%; height: 6px; transform-origin: top; transform: rotateX(-90deg); background: #c98a4b; border-radius: 0 0 6px 6px; }
+.tag {
+  position: absolute; left: 70%; top: calc(48% + min(46vh, 34vw) / 4.2 + 64px); translate: -50% 0; margin: 0; padding: 8px 18px; border-radius: 99px;
+  background: var(--solid); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: 15px; color: var(--ink); white-space: nowrap; opacity: var(--done);
+}
+.tag b { color: var(--accent-ink); }
+
+/* ---------- desk ---------- */
+.meter { position: relative; height: 14px; margin: 20px 0 0; border-radius: 12px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+.meter i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); background: var(--fx); background-size: 240% 100%; transition: width 0.4s var(--nd-spring); }
+
+@media (max-width: 899px) {
+  .space { left: 50%; top: 30%; --W: min(30vh, 70vw); }
+  .tag { left: 50%; top: calc(30% + min(30vh, 70vw) / 4.2 + 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter i { transition: none; }
+}
