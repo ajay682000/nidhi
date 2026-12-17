@@ -10,7 +10,7 @@ export const CATS: { id: Cat; label: string; line: string }[] = [
   { id: "invest", label: "Investing & retirement", line: "Long-term wealth and pension" },
   { id: "loan", label: "Loans", line: "What borrowing really costs" },
   { id: "tax", label: "Tax", line: "What you owe and what you can save" },
-  { id: "job", label: "Salary & job", line: "Pay rises and leaving well" },
+  { id: "job", label: "Salary & job", line: "Take-home, pay rises, notice and leaving well" },
 ];
 
 export const TOOLS: Tool[] = [
@@ -42,8 +42,12 @@ export const TOOLS: Tool[] = [
     blurb: "How much of your house rent allowance is tax-free, which rule limits it, and the tax it saves." },
   { href: "/gst-calculator", title: "GST", code: "GST", cat: "tax", bg: "#6d28d9", fg: "#d9f99d",
     blurb: "Add GST to a price or take it out, with the CGST, SGST and IGST split." },
+  { href: "/in-hand-salary-calculator", title: "In-hand salary", code: "₹/mo", cat: "job", bg: "#14532d", fg: "#fde047",
+    blurb: "Your monthly take-home from a CTC, after PF, gratuity, professional tax and income tax, in both regimes." },
   { href: "/salary-hike-calculator", title: "Salary hike", code: "+%", cat: "job", bg: "#1c1917", fg: "#fb923c",
     blurb: "Your new salary from a hike %, or the hike % from a new salary, with the real hike after inflation." },
+  { href: "/notice-period-calculator", title: "Notice period", code: "LWD", cat: "job", bg: "#164e63", fg: "#fef08a",
+    blurb: "Your last working day from the date you resign, with leave against notice and the cost of a buyout." },
   { href: "/gratuity-calculator", title: "Gratuity", code: "15/26", cat: "job", bg: "#26201f", fg: "#f9a8c4",
     blurb: "Your gratuity under the new labour codes, with eligibility, the 50% wage rule and the tax-free part." },
 ];
