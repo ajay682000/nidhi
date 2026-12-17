@@ -1,0 +1,101 @@
+/* Rent vs buy, 3D theme: a house that fills with the share you own as you scroll, beside a
+   growing pile of rent receipts, and a city of yearly net worth. Royal blue and lemon,
+   Josefin Sans + Mulish. Base from shell3d. */
+
+.root {
+  --accent: #1d4ed8;
+  --accent-ink: #1e40af;
+  --glow: 29, 78, 216;
+  --fx: linear-gradient(100deg, #1e40af 0%, #3b82f6 40%, #ca8a04 80%, #1e40af 100%);
+  --rb-own: #1d4ed8;
+  --rb-own2: #93c5fd;
+  --rb-rent: #eab308;
+  --wall: #f4efe6;
+  --roof: #b4532a;
+  font-family: var(--font-mulish), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #7aa2ff;
+    --accent-ink: #a5c0ff;
+    --fx: linear-gradient(100deg, #a5c0ff 0%, #eef3ff 40%, #fde047 80%, #a5c0ff 100%);
+    --on-ink: #071233;
+    --rb-own: #3b82f6;
+    --rb-own2: #1e3a8a;
+    --rb-rent: #facc15;
+    --wall: #d9d4ca;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-josefin), sans-serif; letter-spacing: -0.02em !important; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.more summary { cursor: pointer; font-size: 14px; font-weight: 650; color: var(--mute); }
+@media (max-width: 560px) { .three { grid-template-columns: 1fr; } }
+
+/* ---------- hero: the house ---------- */
+.pin { --y: 0; --own: 0.2; --rent: 0; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 10%; pointer-events: none; overflow: hidden; }
+.yard {
+  --S: min(34vh, 24vw);
+  --D: calc(var(--S) * 0.8);
+  --Hw: calc(var(--S) * 0.62);
+  position: absolute; left: 68%; top: 56%; width: calc(var(--S) * 1.7); height: var(--Hw); margin: calc(var(--Hw) / -2) 0 0 calc(var(--S) * -0.85);
+  transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(calc(-34deg + var(--y) * 16deg));
+}
+.lawn {
+  position: absolute; left: -35%; right: -35%; top: 100%; height: calc(var(--D) * 2.4); margin-top: calc(var(--D) * -1.2);
+  transform: rotateX(90deg); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--glow), 0.38), rgba(var(--glow), 0.08) 70%, transparent);
+}
+.house { position: absolute; left: 0; bottom: 0; width: var(--S); height: var(--Hw); transform-style: preserve-3d; }
+.house i { position: absolute; display: block; backface-visibility: visible; }
+/* walls fill from the ground up with the share you own */
+.house i[data-f="front"], .house i[data-f="side"] {
+  --fill: linear-gradient(to top, var(--rb-own) calc(var(--own) * 100%), var(--wall) calc(var(--own) * 100%));
+  bottom: 0; height: 100%; background: var(--fill); transition: background 0.4s ease;
+}
+.house i[data-f="front"] { left: 0; width: 100%; transform: translateZ(calc(var(--D) / 2)); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08); }
+.house i[data-f="front"] u { position: absolute; left: 40%; bottom: 0; width: 20%; height: 48%; border-radius: 6px 6px 0 0; background: #3b2412; box-shadow: calc(var(--S) * -0.24) calc(var(--S) * -0.16) 0 calc(var(--S) * -0.02) rgba(255, 255, 255, 0.75), calc(var(--S) * 0.24) calc(var(--S) * -0.16) 0 calc(var(--S) * -0.02) rgba(255, 255, 255, 0.75); }
+.house i[data-f="side"] { left: 100%; width: var(--D); transform-origin: left; transform: translateZ(calc(var(--D) / 2)) rotateY(90deg); filter: brightness(0.78); }
+/* a 45° gable roof: two slopes and the triangle at the side */
+.house i[data-f="roofF"], .house i[data-f="roofB"] {
+  left: -6%; width: 112%; bottom: 100%; height: calc(var(--D) * 0.7071 + 10px); transform-origin: bottom;
+  background: repeating-linear-gradient(0deg, var(--roof) 0 12px, color-mix(in srgb, var(--roof) 75%, black) 12px 14px);
+}
+.house i[data-f="roofF"] { transform: translateZ(calc(var(--D) / 2 + 6px)) rotateX(45deg); }
+.house i[data-f="roofB"] { transform: translateZ(calc(var(--D) / -2 - 6px)) rotateX(-45deg); filter: brightness(0.7); }
+.house i[data-f="gable"] {
+  left: 100%; bottom: 100%; width: var(--D); height: calc(var(--D) / 2); transform-origin: bottom left;
+  transform: translateZ(calc(var(--D) / 2)) rotateY(90deg); clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: var(--wall); filter: brightness(0.7);
+}
+/* the rent pile: a stack of paper that grows with rent paid */
+.pile { position: absolute; right: 0; bottom: 0; width: calc(var(--S) * 0.36); height: calc(6px + var(--rent) * var(--S) * 1.5); transform-style: preserve-3d; transform: translateZ(calc(var(--D) * 0.2)); transition: height 0.4s var(--nd-spring); }
+.pile i { position: absolute; display: block; }
+.pile i[data-f="front"] { inset: 0; transform: translateZ(calc(var(--S) * 0.18)); background: repeating-linear-gradient(0deg, #fff8dc 0 3px, var(--rb-rent) 3px 4px); }
+.pile i[data-f="side"] { top: 0; left: 100%; width: calc(var(--S) * 0.36); height: 100%; transform-origin: left; transform: translateZ(calc(var(--S) * 0.18)) rotateY(90deg); background: repeating-linear-gradient(0deg, #f3e7b6 0 3px, #b7900b 3px 4px); }
+.pile i[data-f="top"] { left: 0; bottom: 100%; width: 100%; height: calc(var(--S) * 0.36); transform-origin: bottom; transform: translateZ(calc(var(--S) * 0.18)) rotateX(90deg); background: #fffbea; }
+.tag {
+  position: absolute; left: 68%; top: calc(56% + min(34vh, 24vw) * 0.31 + 60px); translate: -50% 0; margin: 0; display: flex; gap: 18px; padding: 8px 18px; border-radius: 99px;
+  background: var(--solid); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: 14px; font-weight: 650; color: var(--ink); white-space: nowrap;
+}
+.tag span { display: flex; align-items: center; gap: 8px; }
+.tag i { width: 12px; height: 12px; border-radius: 3px; }
+.tag i[data-k="own"] { background: var(--rb-own); }
+.tag i[data-k="rent"] { background: var(--rb-rent); }
+
+/* ---------- desk ---------- */
+.duel { display: grid; gap: 10px; margin: 20px 0 0; }
+.duel span { position: relative; display: block; height: 40px; border-radius: 12px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+.duel i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); transition: width 0.4s var(--nd-spring); }
+.duel span[data-k="own"] i { background: linear-gradient(90deg, var(--rb-own), color-mix(in srgb, var(--rb-own) 70%, white)); }
+.duel span[data-k="rent"] i { background: linear-gradient(90deg, var(--rb-rent), color-mix(in srgb, var(--rb-rent) 70%, white)); }
+.duel b { position: relative; display: inline-block; margin: 8px 10px; padding: 0 8px; border-radius: 8px; line-height: 24px; font-size: 14px; background: var(--solid); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 899px) {
+  .yard { left: 50%; top: 30%; --S: min(22vh, 40vw); }
+  .tag { left: 50%; top: calc(30% + min(22vh, 40vw) * 0.31 + 40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pile, .duel i, .house i { transition: none; }
+}

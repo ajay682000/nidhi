@@ -1,0 +1,63 @@
+/* Simple & compound interest, 3D theme: two towers of coins rising side by side as you scroll,
+   and a city of yearly balances. Wine and blush, Urbanist + Rubik. Base from shell3d. */
+
+.root {
+  --accent: #be185d;
+  --accent-ink: #9d174d;
+  --glow: 190, 24, 93;
+  --fx: linear-gradient(100deg, #9d174d 0%, #ec4899 40%, #b45309 80%, #9d174d 100%);
+  --ic-p: #d6c2cc;
+  --ic-si: #f472b6;
+  --ic-ci: #9d174d;
+  font-family: var(--font-rubik), var(--font-display);
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --accent: #f472b6;
+    --accent-ink: #f9a8d4;
+    --fx: linear-gradient(100deg, #f9a8d4 0%, #fdf2f8 40%, #fbbf24 80%, #f9a8d4 100%);
+    --on-ink: #3d0a20;
+    --ic-p: #5b3a4b;
+    --ic-si: #db2777;
+    --ic-ci: #fbcfe8;
+  }
+}
+.root :is(h1, h2, .heroNum, .count, .big) { font-family: var(--font-urbanist), sans-serif; letter-spacing: -0.035em !important; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- hero: two towers ---------- */
+.pin { --y: 0; --hs: 0.3; --hc: 0.3; --done: 0; }
+.scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 20%; pointer-events: none; overflow: hidden; }
+.towers {
+  --H: min(52vh, 40vw);
+  --W: min(11vh, 8vw);
+  position: absolute; left: 70%; bottom: 20%; width: calc(var(--W) * 3.4); height: var(--H); margin-left: calc(var(--W) * -1.7);
+  display: flex; justify-content: space-between; align-items: flex-end;
+  transform-style: preserve-3d; transform: rotateX(-12deg) rotateY(calc(-30deg + var(--y) * 14deg));
+}
+.plate {
+  position: absolute; left: -30%; right: -30%; bottom: 0; height: calc(var(--W) * 3); transform-origin: bottom; transform: translateZ(calc(var(--W) * 1.2)) rotateX(90deg);
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--glow), 0.4), transparent);
+}
+.tower { position: relative; width: var(--W); height: 100%; display: flex; align-items: flex-end; transform-style: preserve-3d; }
+.tower i {
+  --c: var(--ic-si);
+  position: relative; display: block; width: 100%; height: calc(var(--h) * 100%); transform-style: preserve-3d;
+  background: repeating-linear-gradient(0deg, var(--c) 0 9px, color-mix(in srgb, var(--c) 70%, black) 9px 11px);
+  box-shadow: inset 6px 0 10px rgba(255, 255, 255, 0.25), inset -8px 0 12px rgba(0, 0, 0, 0.25);
+}
+.tower[data-k="si"] i { --h: var(--hs); --c: var(--ic-si); }
+.tower[data-k="ci"] i { --h: var(--hc); --c: #f5b942; }
+.tower i::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--W); transform-origin: bottom; transform: rotateX(90deg); border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff6, transparent 60%), var(--c); }
+.tower i::after { content: ""; position: absolute; left: 100%; top: 0; width: var(--W); height: 100%; transform-origin: left; transform: rotateY(90deg); background: inherit; filter: brightness(0.7); }
+.tower b, .tower em {
+  position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; transform: translateZ(calc(var(--W) / 2));
+}
+.tower b { bottom: calc(var(--h) * 100% + 20px); font-size: clamp(15px, 1.6vw, 22px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tower[data-k="si"] b { --h: var(--hs); }
+.tower[data-k="ci"] b { --h: var(--hc); color: var(--accent-ink); }
+.tower em { top: calc(100% + 14px); font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+
+@media (max-width: 899px) {
+  .towers { left: 50%; bottom: 52%; --H: min(28vh, 60vw); --W: min(8vh, 14vw); }
+}
