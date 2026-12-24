@@ -28,7 +28,7 @@ const TOPICS: { id: Cat; q: string; color: string; icon: string; desc: string }[
   { id: "invest", q: "How much will it grow?", color: "#5b8cf0", icon: "M3 17l6-6 4 4 8-8M15 7h6v6",
     desc: "SIPs, provident fund and NPS, projected year by year and shown in today's money." },
   { id: "plan", q: "What will it cost me later?", color: "#e9824a", icon: "M4 20V10M10 20V6M16 20v-8M22 20H2M3 6l6-3 6 4 6-4",
-    desc: "Inflation, simple and compound interest, and whether to rent or buy your home." },
+    desc: "Your monthly budget, inflation, simple and compound interest, and whether to rent or buy your home." },
   { id: "loan", q: "What will this loan really cost?", color: "#ef6f5e", icon: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
     desc: "Your EMI, the total interest you pay, and whether a no-cost offer is really free." },
   { id: "tax", q: "How much tax do I owe?", color: "#e3a21a", icon: "M19 5L5 19M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",

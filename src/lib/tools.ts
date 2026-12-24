@@ -8,7 +8,7 @@ export type Tool = { href: string; title: string; code: string; cat: Cat; bg: st
 export const CATS: { id: Cat; label: string; line: string }[] = [
   { id: "save", label: "Savings", line: "Safe, fixed-return deposits" },
   { id: "invest", label: "Investing & retirement", line: "Long-term wealth and pension" },
-  { id: "plan", label: "Planning", line: "Inflation, interest and the big rent-or-buy question" },
+  { id: "plan", label: "Planning", line: "Budgets, inflation, interest and the big rent-or-buy question" },
   { id: "loan", label: "Loans", line: "What borrowing really costs" },
   { id: "tax", label: "Tax", line: "What you owe and what you can save" },
   { id: "job", label: "Salary & job", line: "Take-home, pay rises, notice and leaving well" },
@@ -35,6 +35,8 @@ export const TOOLS: Tool[] = [
     blurb: "Your NPS corpus at 60, split between a lump sum and a monthly pension under the 80% rule." },
   { href: "/cagr-calculator", title: "CAGR", code: "CAGR", cat: "invest", bg: "#0a0e0b", fg: "#3ddc84",
     blurb: "The yearly growth rate of any investment, or the final value or time to reach a target, against FD and inflation." },
+  { href: "/budget-calculator", title: "Budget & savings", code: "B&S", cat: "plan", bg: "#3b3054", fg: "#a7f3d0",
+    blurb: "Split your income into needs, wants and savings, check it against 50/30/20, and see when you'll reach your goal." },
   { href: "/inflation-calculator", title: "Inflation", code: "↑₹", cat: "plan", bg: "#7c2d12", fg: "#fdba74",
     blurb: "What today's prices will cost in the years ahead, and what future money is worth in today's rupees." },
   { href: "/simple-compound-interest-calculator", title: "Simple & compound interest", code: "SI/CI", cat: "plan", bg: "#831843", fg: "#fbcfe8",
