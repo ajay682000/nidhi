@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import AndroidApp, { ANDROID_APP } from "@/components/home/AndroidApp";
 import { stage } from "@/components/three/stage";
 import { useTheme } from "@/lib/theme";
 import { inr } from "@/lib/ppf";
@@ -176,6 +177,7 @@ export default function Home3D() {
               <a href="#topics" className={styles.primary}>Explore calculators</a>
               <span className={styles.cue} aria-hidden><i /> Scroll to watch it grow</span>
             </div>
+            <AndroidApp />
           </div>
 
           <div ref={(el) => { steps.current[1] = el; }} className={`${styles.step} ${styles.stepTop}`} aria-hidden>
@@ -295,6 +297,7 @@ export default function Home3D() {
       <footer className={styles.foot}>
         <span className={styles.footBrand}><LogoMark size={20} /> Nidhi</span>
         <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+        <a href={ANDROID_APP}>Android app</a>
         <Link href="/privacy">App privacy policy</Link>
       </footer>
     </div>

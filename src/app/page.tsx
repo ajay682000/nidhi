@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/brand/Logo";
+import AndroidApp, { ANDROID_APP } from "@/components/home/AndroidApp";
 import Link from "next/link";
 import HomeTools from "@/components/home/HomeTools";
 import Home3D from "@/components/home3d/Home3D";
@@ -53,6 +54,7 @@ function MinimalHome() {
               <li><b>Shows</b> the working</li>
               <li><b>Private:</b> inputs stay on your device</li>
             </ul>
+            <AndroidApp />
           </div>
 
           <div className={styles.receipt} aria-hidden>
@@ -73,6 +75,7 @@ function MinimalHome() {
         <div className={styles.wrap}>
           <span className={styles.brandSm}><LogoMark size={20} /> Nidhi</span>
           <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+          <a href={ANDROID_APP}>Android app</a>
           <Link href="/privacy">App privacy policy</Link>
         </div>
       </footer>

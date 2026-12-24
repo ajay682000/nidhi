@@ -42,8 +42,12 @@
 .word { display: grid; font-family: var(--font-caslon), Georgia, serif; font-size: 26px; line-height: 1; color: var(--ink); letter-spacing: -0.01em; }
 .word small { font-family: var(--font-inter), system-ui, sans-serif; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-top: 4px; }
 .barNote { font-size: 13px; color: var(--mute); }
-.barEnd { display: inline-flex; align-items: center; gap: 16px; }
-@media (max-width: 640px) { .barNote { display: none; } }
+/* the menu and theme switch keep their size; the words beside them give way */
+.barEnd { display: inline-flex; align-items: center; gap: 16px; flex: none; }
+@media (max-width: 960px) { .barNote { display: none; } }
+@media (max-width: 760px) { .word small { display: none; } }
+/* icon only, still named for screen readers */
+@media (max-width: 600px) { .barEnd button[aria-expanded] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; padding: 56px 0 40px; }
