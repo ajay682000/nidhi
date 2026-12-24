@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import AndroidApp, { ANDROID_APP } from "@/components/home/AndroidApp";
 import { inr, short } from "@/lib/ppf";
 import { calcSip } from "@/lib/sip";
 import { CATS, TOOLS, type Cat, type Tool } from "@/lib/tools";
@@ -218,6 +219,7 @@ export default function ModernHome() {
           <div className={styles.ctas}>
             <a href="#tools" className={styles.primary}>Explore calculators</a>
             <Link href="/income-tax-calculator" className={styles.secondary}>Work out my tax <span aria-hidden>→</span></Link>
+            <AndroidApp />
           </div>
         </div>
 
@@ -278,6 +280,7 @@ export default function ModernHome() {
       <footer className={styles.foot}>
         <span className={styles.footBrand}><LogoMark size={20} /> Nidhi</span>
         <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+        <a href={ANDROID_APP}>Android app</a>
         <Link href="/privacy">App privacy policy</Link>
       </footer>
     </div>
