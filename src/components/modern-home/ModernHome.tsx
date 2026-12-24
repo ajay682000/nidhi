@@ -278,6 +278,7 @@ export default function ModernHome() {
       <footer className={styles.foot}>
         <span className={styles.footBrand}><LogoMark size={20} /> Nidhi</span>
         <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+        <Link href="/privacy">App privacy policy</Link>
       </footer>
     </div>
   );

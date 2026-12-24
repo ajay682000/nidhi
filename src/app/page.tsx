@@ -73,6 +73,7 @@ function MinimalHome() {
         <div className={styles.wrap}>
           <span className={styles.brandSm}><LogoMark size={20} /> Nidhi</span>
           <span>Estimates to help you plan, not financial or tax advice. Rules change, so check before you act.</span>
+          <Link href="/privacy">App privacy policy</Link>
         </div>
       </footer>
     </div>
