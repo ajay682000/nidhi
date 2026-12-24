@@ -2,7 +2,7 @@
 
 **Money calculators for India.** Clear, honest calculators for deposits, loans, investments, tax and salary. Every result shows its working, and follows the latest Indian rules.
 
-- 16 calculators, each on its own page with its own look
+- 23 calculators, each on its own page with its own look
 - Runs entirely in your browser. Nothing is sent to a server, and your inputs are saved only in your own browser (`localStorage`).
 - Light and dark mode, and works on phones
 - No accounts, no ads, no tracking
@@ -23,6 +23,7 @@
 | | Provident fund | `/pf-calculator` | EPF balance at retirement, the monthly EPF and EPS split, and EPS pension |
 | | NPS | `/nps-calculator` | NPS corpus at exit, split between a lump sum and a monthly pension |
 | | CAGR | `/cagr-calculator` | Growth rate from start and end values, or the final value or time to reach a target |
+| Planning | Budget & savings | `/budget-calculator` | Monthly needs, wants and savings against a target split, with an emergency fund, a savings goal and year-by-year growth |
 | Loans | Loan EMI | `/emi-calculator` | EMI, total interest and a repayment schedule, plus the real cost of No Cost EMI offers |
 | Tax | Income tax | `/income-tax-calculator` | FY 2026-27 tax in the new and old regimes, side by side, slab by slab |
 | | HRA exemption | `/hra-calculator` | How much house rent allowance is tax-free, and which rule limits it |
