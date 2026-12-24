@@ -6,6 +6,7 @@
 - Runs entirely in your browser. Nothing is sent to a server, and your inputs are saved only in your own browser (`localStorage`).
 - Light and dark mode, and works on phones
 - No accounts, no ads, no tracking
+- Also an [Android app](https://github.com/ajay682000/nidhi-mobile/releases/latest), which works offline ([source](https://github.com/ajay682000/nidhi-mobile))
 
 > **Not financial advice.** Results are estimates to help you plan. Interest rates and tax rules change often, so check with the bank, post office, EPFO, PFRDA or a tax professional before you act.
 
