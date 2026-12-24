@@ -24,11 +24,17 @@
 | | NPS | `/nps-calculator` | NPS corpus at exit, split between a lump sum and a monthly pension |
 | | CAGR | `/cagr-calculator` | Growth rate from start and end values, or the final value or time to reach a target |
 | Planning | Budget & savings | `/budget-calculator` | Monthly needs, wants and savings against a target split, with an emergency fund, a savings goal and year-by-year growth |
+| | Inflation | `/inflation-calculator` | What today's prices will cost in the future, and what a future sum is worth in today's money |
+| | Simple & compound interest | `/simple-compound-interest-calculator` | Interest on a lump sum, simple or compounded yearly to daily, and how much more compounding earns |
+| | Rent vs buy | `/rent-vs-buy-calculator` | Buying a home with a loan against renting and investing the difference, and when buying pulls ahead |
 | Loans | Loan EMI | `/emi-calculator` | EMI, total interest and a repayment schedule, plus the real cost of No Cost EMI offers |
 | Tax | Income tax | `/income-tax-calculator` | FY 2026-27 tax in the new and old regimes, side by side, slab by slab |
 | | HRA exemption | `/hra-calculator` | How much house rent allowance is tax-free, and which rule limits it |
 | | GST | `/gst-calculator` | Add or remove GST, with the CGST, SGST and IGST split |
-| Salary & job | Salary hike | `/salary-hike-calculator` | New salary from a hike %, or the hike % from a new salary, with the real hike after inflation |
+| | TDS | `/tds-calculator` | Tax deducted at source on interest, rent, fees, commission, winnings and property, with limits, PAN and Form 15G/15H |
+| Salary & job | In-hand salary | `/in-hand-salary-calculator` | Monthly take-home from a CTC, after PF, gratuity, professional tax and income tax, in both regimes |
+| | Salary hike | `/salary-hike-calculator` | New salary from a hike %, or the hike % from a new salary, with the real hike after inflation |
+| | Notice period | `/notice-period-calculator` | Last working day from the date you resign, with leave against notice and the cost of a buyout |
 | | Gratuity | `/gratuity-calculator` | Gratuity under the new labour codes, eligibility, the 50% wage rule and the tax-free part |
 
 ## Tech stack
